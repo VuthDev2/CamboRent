@@ -1,321 +1,388 @@
-<!-- ================= MAIN DASHBOARD ================= -->
-<main class="main-content">
+<div class="min-h-full pb-16 font-['Inter',system-ui,sans-serif] text-slate-800">
 
-  <!-- ================= HERO SECTION ================= -->
-  <section class="hero-section">
-    <div class="hero-content w-full mx-auto">
-      <div class="hero-text-col">
-        <h1 class="hero-greeting">
-          <span class="whitespace-nowrap inline-block">{{ greeting() | translate }},</span>
-          <br class="lg:hidden">
-          <span class="hero-name lg:ml-2">{{ firstName }}</span>
-        </h1>
-        <p class="hero-subtitle">
-          {{ 'DASHBOARD.HERO_SUBTITLE' | translate }}
-        </p>
-      </div>
-
-      <!-- Hero Visual -->
-      <div class="hero-visual">
-        <img ngSrc="/hero_perfect_fleet.png" width="480" height="240" priority alt="Cambo Rent Fleet" class="hero-banner-img" />
-      </div>
-    </div>
-    
-    <!-- ================= HERO SEARCH CARD ================= -->
-    <div class="hero-search-card-wrapper w-full mx-auto">
-      <div class="hero-search-card">
-        <div class="search-card-header">
-          <div class="search-icon-circle">
-            <span class="material-symbols-outlined">search</span>
+  <!-- ================= HERO SECTION & INTERACTIVE SEARCH ================= -->
+  <section class="relative bg-gradient-to-b from-white via-slate-50/50 to-[#f8faf9] pt-6 sm:pt-8 pb-10 px-4 sm:px-6 lg:px-8 border-b border-slate-200/60">
+    <div class="max-w-7xl mx-auto">
+      
+      <!-- Greeting Row -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-emerald-50 text-emerald-800 border border-emerald-200/80 mb-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+            <span>Welcome to Cambo Rent</span>
           </div>
-          <div class="search-header-text">
-            <h3>{{ 'DASHBOARD.FIND_RIDE' | translate }}</h3>
-            <p>{{ 'DASHBOARD.BOOK_STEPS' | translate }}</p>
-          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-tight m-0">
+            {{ greeting() }}, <span class="text-emerald-800">{{ firstName }}</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1">
+            Browse fully insured cars, motorbikes, and bicycles with instant online confirmation across Cambodia.
+          </p>
         </div>
-        <div class="search-card-body">
-          <div class="search-card-inputs">
-            <!-- Pick-up Location -->
-            <div class="search-field location">
-              <span class="material-symbols-outlined icon">location_on</span>
-              <div class="field-text">
-                <span class="label">{{ 'DASHBOARD.PICKUP_LOCATION' | translate }}</span>
-                <div class="value-row">
-                  <span class="value">Phnom Penh</span>
-                  <span class="material-symbols-outlined chevron">expand_more</span>
-                </div>
-              </div>
-            </div>
-            <!-- Dates Row (Mobile) -->
-            <div class="search-dates-row">
-              <!-- Pick-up Date -->
-              <div class="search-field">
-                <span class="material-symbols-outlined icon">calendar_month</span>
-                <div class="field-text">
-                  <span class="label">{{ 'DASHBOARD.PICKUP_DATE' | translate }}</span>
-                  <span class="value">Aug 22, 2026</span>
-                </div>
-              </div>
-              <!-- Return Date -->
-              <div class="search-field">
-                <span class="material-symbols-outlined icon">calendar_month</span>
-                <div class="field-text">
-                  <span class="label">{{ 'DASHBOARD.RETURN_DATE' | translate }}</span>
-                  <span class="value">Aug 25, 2026</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- Action -->
-          <a routerLink="/customer/explore" class="search-action-btn">
-            <span>{{ 'DASHBOARD.SEARCH_VEHICLES' | translate }}</span>
-            <span class="material-symbols-outlined">chevron_right</span>
+
+        <div class="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2.5 flex-shrink-0 w-full sm:w-auto">
+          <a
+            routerLink="/customer/explore"
+            style="color: #ffffff !important;"
+            class="px-3.5 py-2.5 rounded-xl bg-[#0B3D20] hover:bg-[#166534] text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-950/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer text-center"
+          >
+            <span class="material-symbols-outlined text-[18px]">explore</span>
+            <span style="color: #ffffff !important;">Browse Full Fleet</span>
+          </a>
+
+          <a
+            routerLink="/stores"
+            class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold border border-slate-200 shadow-2xs transition-all flex items-center justify-center gap-1.5 cursor-pointer text-center"
+          >
+            <span class="material-symbols-outlined text-[18px] text-emerald-700">storefront</span>
+            <span>Partner Stores</span>
           </a>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- ================= BROWSE BY TYPE ================= -->
-  <section class="section-container w-full mx-auto mt-10">
-    <div class="section-top-bar">
-      <h2 class="section-heading">{{ 'DASHBOARD.BROWSE_BY_TYPE' | translate }}</h2>
-      <a routerLink="/customer/explore" class="section-link">
-        <span>{{ 'DASHBOARD.VIEW_ALL' | translate }}</span>
-        <span class="material-symbols-outlined">chevron_right</span>
-      </a>
-    </div>
+      <!-- ================= INTERACTIVE ENTERPRISE SEARCH CARD ================= -->
+      <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-[0_10px_35px_-5px_rgba(0,0,0,0.06)] border border-slate-200/80">
+        
+        <div class="flex items-center gap-2 mb-3 sm:mb-4 pb-3 border-b border-slate-100">
+          <div class="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-800">
+            <span class="material-symbols-outlined text-lg">search</span>
+          </div>
+          <div>
+            <h3 class="text-sm font-black text-slate-900 m-0">Instant Fleet Finder</h3>
+            <p class="text-[11px] text-slate-400 font-medium">Select location, category & duration to view live rates</p>
+          </div>
+        </div>
 
-    <div class="category-cards-grid">
-      <!-- Cars -->
-      <a routerLink="/customer/explore" [queryParams]="{ type: 'Car,Sedan' }" class="type-card">
-        <div class="type-card-header">
-          <div class="type-icon-badge">
-            <span class="material-symbols-outlined">directions_car</span>
-          </div>
-          <div class="type-text-group">
-            <h3>{{ 'DASHBOARD.CARS' | translate }}</h3>
-            <p>{{ getCategoryCount('Sedan') || 24 }} {{ 'DASHBOARD.VEHICLES' | translate }}</p>
-          </div>
-        </div>
-        <div class="type-card-img-wrap">
-          <img src="/camry.jpg" alt="Cars" />
-        </div>
-      </a>
-      
-      <!-- Motos -->
-      <a routerLink="/customer/explore" [queryParams]="{ type: 'Motorcycle,Scooter' }" class="type-card">
-        <div class="type-card-header">
-          <div class="type-icon-badge">
-            <span class="material-symbols-outlined">two_wheeler</span>
-          </div>
-          <div class="type-text-group">
-            <h3>{{ 'DASHBOARD.MOTORBIKES' | translate }}</h3>
-            <p>{{ getCategoryCount('Scooter') || 18 }} {{ 'DASHBOARD.VEHICLES' | translate }}</p>
-          </div>
-        </div>
-        <div class="type-card-img-wrap">
-          <img src="/click.jpg" alt="Motorbikes" />
-        </div>
-      </a>
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-2.5 sm:gap-3">
+          
+          <!-- 3 Blocks in Horizontal Order -->
+          <div class="grid grid-cols-3 gap-1.5 sm:gap-3 lg:col-span-3">
+            
+            <!-- Block 1: Pickup Location -->
+            <div class="bg-slate-50 hover:bg-slate-100/70 p-2 sm:p-3 rounded-xl sm:rounded-2xl border border-slate-200/80 transition-colors">
+              <label class="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5 sm:mb-1 truncate">Pick-up</label>
+              <div class="flex items-center gap-1 sm:gap-2 relative">
+                <span class="material-symbols-outlined text-emerald-700 text-sm sm:text-lg flex-shrink-0">location_on</span>
+                <select
+                  [ngModel]="selectedLocation()"
+                  (ngModelChange)="selectedLocation.set($event)"
+                  class="w-full bg-transparent font-bold text-[11px] sm:text-sm text-slate-800 outline-none cursor-pointer appearance-none pr-3 sm:pr-6 truncate"
+                >
+                  @for (loc of locations; track loc.id) {
+                    <option [value]="loc.id">{{ loc.id }}</option>
+                  }
+                </select>
+                <span class="material-symbols-outlined text-slate-400 text-xs sm:text-base absolute right-0 pointer-events-none">expand_more</span>
+              </div>
+            </div>
 
-      <!-- Bicycles -->
-      <a routerLink="/customer/explore" [queryParams]="{ type: 'Bike,E-Bike' }" class="type-card">
-        <div class="type-card-header">
-          <div class="type-icon-badge">
-            <span class="material-symbols-outlined">pedal_bike</span>
-          </div>
-          <div class="type-text-group">
-            <h3>{{ 'DASHBOARD.BICYCLES' | translate }}</h3>
-            <p>{{ getCategoryCount('Bicycle') || 15 }} {{ 'DASHBOARD.VEHICLES' | translate }}</p>
-          </div>
-        </div>
-        <div class="type-card-img-wrap">
-          <img src="/scoopy.jpg" alt="Bicycles" />
-        </div>
-      </a>
-    </div>
-  </section>
+            <!-- Block 2: Vehicle Type / Category -->
+            <div class="bg-slate-50 hover:bg-slate-100/70 p-2 sm:p-3 rounded-xl sm:rounded-2xl border border-slate-200/80 transition-colors">
+              <label class="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5 sm:mb-1 truncate">Category</label>
+              <div class="flex items-center gap-1 sm:gap-2 relative">
+                <span class="material-symbols-outlined text-emerald-700 text-sm sm:text-lg flex-shrink-0">directions_car</span>
+                <select
+                  [ngModel]="selectedType()"
+                  (ngModelChange)="selectedType.set($event)"
+                  class="w-full bg-transparent font-bold text-[11px] sm:text-sm text-slate-800 outline-none cursor-pointer appearance-none pr-3 sm:pr-6 truncate"
+                >
+                  <option value="all">All Vehicles</option>
+                  <option value="Car,Sedan">Cars & Sedans</option>
+                  <option value="SUV,Van">SUVs & Vans</option>
+                  <option value="Motorcycle,Scooter">Motorcycles</option>
+                  <option value="Bike,E-Bike">Bicycles</option>
+                  <option value="Electric">Electric (EV)</option>
+                </select>
+                <span class="material-symbols-outlined text-slate-400 text-xs sm:text-base absolute right-0 pointer-events-none">expand_more</span>
+              </div>
+            </div>
 
-  <!-- ================= FEATURED VEHICLES ================= -->
-  <section class="section-container w-full mx-auto mt-8">
-    <div class="section-top-bar">
-      <h2 class="section-heading">{{ 'DASHBOARD.FEATURED_VEHICLES' | translate }}</h2>
-      <a routerLink="/customer/explore" class="section-link">
-        <span>{{ 'DASHBOARD.VIEW_ALL' | translate }}</span>
-        <span class="material-symbols-outlined">chevron_right</span>
-      </a>
-    </div>
+            <!-- Block 3: Rental Duration -->
+            <div class="bg-slate-50 hover:bg-slate-100/70 p-2 sm:p-3 rounded-xl sm:rounded-2xl border border-slate-200/80 transition-colors">
+              <label class="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5 sm:mb-1 truncate">Duration</label>
+              <div class="flex items-center gap-1 sm:gap-2 relative">
+                <span class="material-symbols-outlined text-emerald-700 text-sm sm:text-lg flex-shrink-0">calendar_month</span>
+                <select
+                  [ngModel]="selectedDuration()"
+                  (ngModelChange)="selectedDuration.set($event)"
+                  class="w-full bg-transparent font-bold text-[11px] sm:text-sm text-slate-800 outline-none cursor-pointer appearance-none pr-3 sm:pr-6 truncate"
+                >
+                  <option value="today">Daily (24h)</option>
+                  <option value="weekend">Weekend (3d)</option>
+                  <option value="week">Weekly (7d)</option>
+                  <option value="month">Monthly (30d)</option>
+                </select>
+                <span class="material-symbols-outlined text-slate-400 text-xs sm:text-base absolute right-0 pointer-events-none">expand_more</span>
+              </div>
+            </div>
 
-    <div class="featured-cards-grid">
-      @for (vehicle of featuredVehicles(); track vehicle._id) {
-        <article class="vehicle-featured-card">
-          <div class="vcard-top-badges">
-            @if (vehicle.rating && vehicle.rating >= 4.8) {
-              <span class="vcard-badge popular">{{ 'DASHBOARD.POPULAR' | translate }}</span>
-            } @else {
-              <span class="vcard-badge new">{{ 'DASHBOARD.NEW' | translate }}</span>
-            }
-            <button type="button" class="vcard-fav-btn" aria-label="Favorite">
-              <span class="material-symbols-outlined">favorite_border</span>
+          </div>
+
+          <!-- Field 4: Search Action Button -->
+          <div class="flex items-end lg:col-span-1 mt-1 sm:mt-0">
+            <button
+              type="button"
+              (click)="executeSearch()"
+              class="w-full py-3 sm:py-3.5 px-4 rounded-xl sm:rounded-2xl bg-[#0B3D20] hover:bg-[#166534] active:scale-[0.98] text-white font-black text-xs sm:text-sm shadow-md shadow-emerald-950/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>Search Available Fleet</span>
+              <span class="material-symbols-outlined text-base">arrow_forward</span>
             </button>
           </div>
-          <div class="vcard-img-box">
-            <img [ngSrc]="getVehicleImage(vehicle)" width="400" height="250" [alt]="getVehicleName(vehicle)" />
-          </div>
-          <div class="vcard-body">
-            <h3 class="vcard-title">{{ getVehicleName(vehicle) }}</h3>
-            <div class="vcard-specs">
-              <span><span class="material-symbols-outlined">settings</span>{{ vehicle.transmission || ('DASHBOARD.AUTOMATIC' | translate) }}</span>
-              <span class="spec-dot">•</span>
-              <span><span class="material-symbols-outlined">person</span>{{ vehicle.seats || 2 }} {{ 'DASHBOARD.SEATS' | translate }}</span>
-              <span class="spec-dot">•</span>
-              <span><span class="material-symbols-outlined">local_gas_station</span>{{ vehicle.fuel || ('DASHBOARD.PETROL' | translate) }}</span>
-            </div>
-            <div class="vcard-footer">
-              <div class="vcard-price">
-                <strong>${{ vehicle.pricing?.day || 0 }}</strong>
-                <span>/ {{ 'DASHBOARD.DAY' | translate }}</span>
+
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= MAIN CONTENT CONTAINER ================= -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 sm:mt-8 space-y-8 sm:space-y-10">
+    
+    <!-- ================= BROWSE BY CATEGORY ================= -->
+    <section>
+      <div class="flex items-center justify-between mb-3 sm:mb-4">
+        <div>
+          <h2 class="text-base sm:text-xl font-black text-slate-900 tracking-tight m-0">Browse by Vehicle Category</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Explore our wide selection tailored for city commutes, country highways, and island tours</p>
+        </div>
+        <a routerLink="/customer/explore" class="text-xs font-bold text-emerald-800 hover:text-emerald-950 flex items-center gap-0.5 shrink-0">
+          <span>View All</span>
+          <span class="material-symbols-outlined text-sm">chevron_right</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        @for (cat of fleetCategories; track cat.label) {
+          <a
+            routerLink="/customer/explore"
+            [queryParams]="{ type: cat.queryType }"
+            class="group bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/80 hover:border-emerald-500/50 hover:shadow-lg transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer"
+          >
+            <div class="flex items-start justify-between gap-2 mb-2 sm:mb-3">
+              <div class="min-w-0">
+                <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-emerald-800 transition-colors m-0 truncate">
+                  {{ cat.label }}
+                </h3>
+                <p class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 font-medium line-clamp-1 hidden sm:block">{{ cat.description }}</p>
               </div>
-              <a [routerLink]="['/customer/vehicles', vehicle._id]" class="vcard-btn">
-                <span>{{ 'DASHBOARD.VIEW_DETAILS' | translate }}</span>
-                <span class="material-symbols-outlined">chevron_right</span>
-              </a>
+              <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-50 text-emerald-800 flex items-center justify-center flex-shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                <span class="material-symbols-outlined text-base sm:text-lg">{{ cat.icon }}</span>
+              </div>
             </div>
+
+            <div class="h-20 sm:h-28 w-full rounded-xl bg-slate-50 overflow-hidden flex items-center justify-center p-2 group-hover:bg-slate-100/70 transition-colors">
+              <img
+                [src]="cat.img"
+                [alt]="cat.label"
+                class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300 mix-blend-multiply"
+              />
+            </div>
+
+            <div class="mt-2.5 sm:mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] sm:text-xs font-bold text-emerald-800">
+              <span class="truncate">{{ getCategoryCount(cat.countKey) }} Available</span>
+              <span class="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1 shrink-0">arrow_forward</span>
+            </div>
+          </a>
+        }
+      </div>
+    </section>
+
+    <!-- ================= FEATURED FLEET ================= -->
+    <section>
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight m-0">Featured & Top Rated</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Handpicked premium rides with 5-star customer reviews and instant reservation</p>
+        </div>
+        <a routerLink="/customer/explore" class="text-xs font-bold text-emerald-800 hover:text-emerald-950 flex items-center gap-0.5">
+          <span>See all rides</span>
+          <span class="material-symbols-outlined text-sm">chevron_right</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        @for (vehicle of featuredVehicles(); track vehicle._id) {
+          <div
+            [routerLink]="['/customer/explore', vehicle._id]"
+            class="group bg-white rounded-2xl border border-slate-200/80 hover:border-emerald-500/50 hover:shadow-xl hover:shadow-emerald-950/5 transition-all duration-300 flex flex-col overflow-hidden cursor-pointer"
+          >
+            <!-- Card Image -->
+            <div class="relative h-44 bg-slate-50 flex items-center justify-center p-3 overflow-hidden">
+              @if (vehicle.images?.length) {
+                <img
+                  [src]="vehicle.images[0]"
+                  [alt]="vehicle.name"
+                  class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500 mix-blend-multiply"
+                />
+              } @else {
+                <span class="material-symbols-outlined text-5xl text-slate-200">directions_car</span>
+              }
+
+              <!-- Rating Badge -->
+              <div class="absolute top-3 right-3 bg-white/95 px-2 py-0.5 rounded-full text-xs font-bold text-slate-800 shadow-2xs flex items-center gap-1 border border-slate-200/60 backdrop-blur-xs">
+                <span class="material-symbols-outlined text-[13px] text-amber-500">star</span>
+                <span>{{ (vehicle.rating && vehicle.rating > 0 ? (vehicle.rating | number:'1.1-1') : '4.9') }}</span>
+              </div>
+
+              <!-- Type Badge -->
+              <div class="absolute top-3 left-3">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200/80">
+                  {{ vehicle.type }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-4 flex flex-col flex-1">
+              <span class="text-[11px] font-semibold text-slate-400 mb-0.5">{{ vehicle.brand }} • {{ vehicle.year }}</span>
+              <h3 class="text-sm font-extrabold text-slate-900 group-hover:text-emerald-800 transition-colors line-clamp-1 mb-2.5">
+                {{ vehicle.name }}
+              </h3>
+
+              <!-- Specs -->
+              <div class="flex items-center gap-2 text-[11px] font-medium text-slate-500 mb-4">
+                @if (isBike(vehicle.type)) {
+                  <span>Pedal Power</span>
+                  <span>•</span>
+                  <span>Lightweight Frame</span>
+                } @else {
+                  <span>{{ vehicle.fuel || 'Petrol' }}</span>
+                  <span>•</span>
+                  <span>{{ vehicle.transmission || 'Automatic' }}</span>
+                  @if (vehicle.seats) {
+                    <span>•</span>
+                    <span>{{ vehicle.seats }} Seats</span>
+                  }
+                }
+              </div>
+
+              <!-- Price & Action -->
+              <div class="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Daily Rate</span>
+                  <div class="text-[#0B3D20] font-black text-base">
+                    ${{ vehicle.pricing?.day || 0 }}<span class="text-xs font-medium text-slate-400">/day</span>
+                  </div>
+                </div>
+
+                <div class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold group-hover:bg-[#0B3D20] group-hover:border-[#0B3D20] group-hover:text-white transition-all shadow-2xs">
+                  <span>Details</span>
+                  <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- ================= PLATFORM TRUST METRICS ================= -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+      @for (st of stats; track st.label) {
+        <div class="bg-white rounded-2xl p-3 sm:p-4 border border-slate-200/80 shadow-2xs flex items-center gap-2.5 sm:gap-3.5">
+          <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-800 flex-shrink-0">
+            <span class="material-symbols-outlined text-xl sm:text-2xl">{{ st.icon }}</span>
+          </div>
+          <div class="min-w-0">
+            <h4 class="text-lg sm:text-2xl font-black text-slate-900 m-0 leading-tight truncate">{{ st.value }}</h4>
+            <span class="text-[11px] sm:text-xs font-semibold text-slate-500 truncate block">{{ st.label }}</span>
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- ================= UPCOMING TRIP & PROMOTIONS ================= -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 pb-6">
+      
+      <!-- Card 1: Real Upcoming Trip or Plan Your Journey -->
+      @if (nextTrip; as trip) {
+        <article class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-emerald-50 text-emerald-800 border border-emerald-200/80">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                <span>Active Reservation</span>
+              </span>
+              <span class="text-xs font-bold text-slate-400">ID: {{ trip._id | slice:0:8 }}</span>
+            </div>
+
+            <div class="flex items-center gap-4 mb-4">
+              <div class="w-18 sm:w-20 h-16 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center p-1 flex-shrink-0">
+                <img [src]="getVehicleImage(trip.vehicleId)" alt="Vehicle" class="w-full h-full object-contain mix-blend-multiply" />
+              </div>
+              <div class="min-w-0">
+                <h3 class="text-sm sm:text-base font-black text-slate-900 m-0 truncate">{{ getVehicleName(trip.vehicleId) }}</h3>
+                <p class="text-xs text-slate-500 mt-1 flex items-center gap-1 truncate">
+                  <span class="material-symbols-outlined text-sm text-slate-400 flex-shrink-0">calendar_month</span>
+                  <span class="truncate">{{ trip.startDate | date:'mediumDate' }} — {{ trip.endDate | date:'mediumDate' }}</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Amount</span>
+              <span class="text-base font-black text-slate-900">${{ trip.totalPrice }}</span>
+            </div>
+            <a routerLink="/customer/bookings" class="px-4 py-2 rounded-xl bg-[#0B3D20] text-white text-xs font-bold hover:bg-[#166534] transition-colors shadow-2xs">
+              Manage Booking
+            </a>
+          </div>
+        </article>
+      } @else {
+        <!-- Inspirational Card for users without active bookings -->
+        <article class="bg-gradient-to-br from-emerald-900 to-slate-900 rounded-3xl p-5 sm:p-7 text-white shadow-xl flex flex-col justify-between">
+          <div class="space-y-2 mb-5 sm:mb-6">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+              <span class="material-symbols-outlined text-sm">explore</span>
+              Cambodia Heritage Trails
+            </span>
+            <h3 class="text-xl sm:text-2xl font-black tracking-tight leading-snug">
+              Ready for your next adventure across Cambodia?
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Explore the temples of Angkor, cruise through Kampot's pepper plantations, or enjoy an executive sedan in Phnom Penh with full insurance.
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-white/10">
+            <span class="text-xs font-semibold text-emerald-300">Flexible cancellations up to 24h</span>
+            <a routerLink="/customer/explore" class="px-4 py-2.5 rounded-xl bg-white text-emerald-950 hover:bg-emerald-50 text-xs font-extrabold shadow-md transition-colors text-center">
+              Explore Available Fleet
+            </a>
           </div>
         </article>
       }
-    </div>
 
-    <!-- Carousel Dots -->
-    <div class="carousel-dots-row" style="margin-top: 10px;">
-      <div class="dot active" style="background: #064022;"></div>
-      <div class="dot"></div>
-      <div class="dot"></div>
-    </div>
-  </section>
+      <!-- Card 2: Weekend Special Promotion -->
+      <article class="relative bg-gradient-to-r from-emerald-800 to-teal-900 rounded-3xl p-5 sm:p-7 text-white shadow-xl flex flex-col justify-between overflow-hidden">
+        <div class="absolute -right-8 -bottom-8 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
 
-  <!-- ================= STATISTICS BAR ================= -->
-  <section class="section-container w-full mx-auto mt-8">
-    <div class="stats-strip-card">
-      <!-- Item 1: Vehicles In Fleet -->
-      <div class="stat-strip-item">
-        <div class="stat-circle-icon green">
-          <span class="material-symbols-outlined">directions_car</span>
-        </div>
-        <div class="stat-text-box">
-          <strong>{{ totalVehicles() || 0 }}</strong>
-          <span [innerHTML]="'DASHBOARD.VEHICLES_IN_FLEET' | translate"></span>
-        </div>
-      </div>
-
-      <!-- Divider -->
-      <div class="stat-divider"></div>
-
-      <!-- Item 2: Available Now -->
-      <div class="stat-strip-item">
-        <div class="stat-circle-icon green-outline">
-          <span class="material-symbols-outlined">check_circle</span>
-        </div>
-        <div class="stat-text-box">
-          <strong>{{ availableVehicles() || 0 }}</strong>
-          <span [innerHTML]="'DASHBOARD.AVAILABLE_NOW' | translate"></span>
-        </div>
-      </div>
-
-      <!-- Divider -->
-      <div class="stat-divider"></div>
-
-      <!-- Item 3: Currently Booked -->
-      <div class="stat-strip-item">
-        <div class="stat-circle-icon blue">
-          <span class="material-symbols-outlined">calendar_month</span>
-        </div>
-        <div class="stat-text-box">
-          <strong>{{ stats[2].value }}</strong>
-          <span [innerHTML]="'DASHBOARD.CURRENTLY_BOOKED' | translate"></span>
-        </div>
-      </div>
-
-      <!-- Divider -->
-      <div class="stat-divider"></div>
-
-      <!-- Item 4: Your Bookings -->
-      <div class="stat-strip-item">
-        <div class="stat-circle-icon orange">
-          <span class="material-symbols-outlined">assignment</span>
-        </div>
-        <div class="stat-text-box">
-          <strong>{{ stats[3].value }}</strong>
-          <span [innerHTML]="'DASHBOARD.YOUR_BOOKINGS' | translate"></span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= UPCOMING BOOKING & PROMOTION GRID ================= -->
-  <section class="section-container bottom-deals-section w-full mx-auto mt-8 mb-12">
-    <div class="bottom-deals-grid">
-
-      <!-- 1. Upcoming Booking Card -->
-      <article class="deal-card upcoming-card">
-        <div class="deal-card-header">
-          <h2>{{ 'DASHBOARD.UPCOMING_BOOKING' | translate }}</h2>
-        </div>
-
-        <div class="upcoming-booking-body">
-          <div class="upcoming-thumb-wrap">
-            <img src="/camry.jpg" alt="Toyota Camry" />
+        <div class="relative z-10 space-y-2 mb-5 sm:mb-6">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black uppercase tracking-wider bg-amber-400 text-slate-900">
+              Special Offer
+            </span>
+            <span class="text-xs text-emerald-200 font-bold">Promo Code: CAMBO10</span>
           </div>
-          <div class="upcoming-details-wrap">
-            <div class="upcoming-title-row">
-              <strong>Toyota Camry</strong>
-              <span class="status-pill confirmed">{{ 'DASHBOARD.CONFIRMED' | translate }}</span>
-            </div>
-            <p class="upcoming-meta">
-              <span class="material-symbols-outlined">calendar_month</span>
-              Aug 22, 2026 - Aug 25, 2026
-            </p>
-            <p class="upcoming-meta">
-              <span class="material-symbols-outlined">location_on</span>
-              Phnom Penh
-            </p>
-          </div>
+          <h3 class="text-xl sm:text-3xl font-black tracking-tight">Save 10% on Weekend Rentals</h3>
+          <p class="text-xs sm:text-sm text-slate-200 max-w-sm leading-relaxed">
+            Book any sedan, motorbike, or bicycle for 3 days or more and receive an automatic 10% discount at checkout.
+          </p>
         </div>
 
-        <div class="upcoming-card-footer">
-          <span class="upcoming-total-price">{{ 'DASHBOARD.TOTAL' | translate }}: $105.00</span>
-          <a routerLink="/customer/bookings" class="vcard-btn outline">
-            <span>{{ 'DASHBOARD.VIEW_BOOKING' | translate }}</span>
-            <span class="material-symbols-outlined">chevron_right</span>
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-white/15">
+          <span class="text-xs text-white/80">Valid on all partner fleet vehicles</span>
+          <a routerLink="/customer/explore" class="px-4 py-2.5 rounded-xl bg-white text-emerald-900 hover:bg-emerald-50 text-xs font-extrabold shadow-md transition-colors text-center">
+            Claim Weekend Deal
           </a>
         </div>
       </article>
 
-      <!-- 2. Weekend Special Promotion Card -->
-      <article class="deal-card promo-offer-card">
-        <!-- Angkor watermark + Discount Tag watermark -->
-        <div class="promo-bg-watermark"></div>
-        <div class="promo-discount-tag">
-          <span>%</span>
-        </div>
+    </section>
 
-        <div class="promo-content-left">
-          <span class="promo-badge-tag">{{ 'DASHBOARD.WEEKEND_SPECIAL' | translate }}</span>
-          <h2 class="promo-discount-title">{{ 'DASHBOARD.10_OFF' | translate }}</h2>
-          <p class="promo-desc" [innerHTML]="'DASHBOARD.PROMO_DESC' | translate"></p>
-          <a routerLink="/customer/explore" class="promo-action-btn">
-            <span>{{ 'DASHBOARD.EXPLORE_NOW' | translate }}</span>
-            <span class="material-symbols-outlined">chevron_right</span>
-          </a>
-        </div>
-
-        <!-- 3-Vehicles Cutout Visual on bottom right -->
-        <div class="promo-vehicles-visual">
-          <img class="promo-composite-image" src="/mg_zsev.png" alt="Promo Vehicles" />
-        </div>
-      </article>
-
-    </div>
-  </section>
-</main>
+  </main>
+</div>

@@ -1,258 +1,358 @@
-<div class="flex min-h-screen bg-slate-50/50">
+<div class="flex min-h-screen bg-[#f8faf9] text-slate-800 font-['Inter',system-ui,sans-serif]">
+  
   <!-- ============ MOBILE OVERLAY ============ -->
   @if (sidebarOpen()) {
-  <div class="fixed inset-0 z-30 lg:hidden" style="background: rgba(0, 0, 0, 0.5)" (click)="sidebarOpen.set(false)">
-  </div>
+    <div class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs lg:hidden" (click)="sidebarOpen.set(false)"></div>
   }
 
-  <aside class="customer-sidebar fixed left-0 top-0 z-40 flex h-full flex-col transition-all duration-300 ease-in-out"
-    [class.-translate-x-full]="!sidebarOpen()" [class.lg:translate-x-0]="true">
-    <!-- Logo -->
-    <div class="sidebar-logo"
-      style="padding: 24px 20px 28px; border-bottom: 1px solid rgba(255, 255, 255, 0.14); flex-shrink: 0">
-      <div class="sb-row flex items-center gap-3">
-        <div class="logo-icon-wrapper flex-shrink-0">
-          <img src="/logo.jpg" alt="Cambo Rent" class="logo-img" onerror="
-              this.style.display = 'none';
-              this.nextElementSibling.style.display = 'flex';
-            " />
-          <div class="logo-fallback" style="display: none">
-            <span class="material-symbols-outlined" style="font-size: 24px; color: #ffffff">directions_car</span>
+  <!-- ============ ENTERPRISE CUSTOMER SIDEBAR ============ -->
+  <aside
+    class="customer-sidebar fixed left-0 top-0 z-50 flex h-full w-64 flex-col bg-[#0B3D20] text-white shadow-2xl transition-transform duration-300 ease-in-out lg:translate-x-0"
+    [class.-translate-x-full]="!sidebarOpen()"
+  >
+    <!-- Brand Logo & Header -->
+    <div class="p-6 border-b border-white/10 flex-shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center flex-shrink-0 shadow-md">
+          <img src="/logo.jpg" alt="Cambo Rent" class="w-full h-full object-contain rounded-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="w-full h-full rounded-lg bg-emerald-800 items-center justify-center text-white" style="display: none;">
+            <span class="material-symbols-outlined text-lg">directions_car</span>
           </div>
         </div>
-        <div class="sb-label overflow-hidden whitespace-nowrap transition-all duration-300">
-          <h1 style="font-size: 18px; font-weight: 700; color: #ffffff; margin: 0; line-height: 1.2">
-            Cambo Rent
-          </h1>
-          <p
-            style="font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.6); margin: 0; letter-spacing: 0.5px; text-transform: uppercase">
-            {{ 'LAYOUT.CUSTOMER' | translate }}
-          </p>
+
+        <div class="leading-tight min-w-0">
+          <h1 class="text-base font-black text-white m-0 tracking-tight">Cambo Rent</h1>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span class="text-[11px] font-bold text-emerald-300/90 uppercase tracking-wider">Customer Portal</span>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Navigation -->
-    <nav class="flex-1 flex flex-col gap-0.5 overflow-y-auto overflow-x-hidden" style="padding: 12px 10px">
+    <!-- Navigation Links -->
+    <nav class="flex-1 flex flex-col gap-1.5 p-3 overflow-y-auto">
+      <div class="px-3 pt-2 pb-1 text-[10px] font-extrabold uppercase tracking-widest text-emerald-200/50">
+        Menu Navigation
+      </div>
+
       @for (item of navItems; track item.path) {
-      <a [routerLink]="item.path" routerLinkActive="active" #rla="routerLinkActive" (click)="sidebarOpen.set(false)"
-        class="sb-row sb-nav-item flex items-center gap-3 rounded-lg text-sm font-semibold transition-all duration-150"
-        [class.active]="rla.isActive" [title]="item.label"
-        [style.color]="rla.isActive ? '#FFFFFF' : '#FFFFFF'"
-        [style.background]="rla.isActive ? 'rgba(255,255,255,0.16)' : 'transparent'"
-        style="position: relative; padding: 10px 14px"
-        onmouseover="
-          if (!this.classList.contains('active')) {
-            this.style.background = 'rgba(255,255,255,0.09)';
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="active-nav-link"
+          #rla="routerLinkActive"
+          (click)="sidebarOpen.set(false)"
+          class="flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 text-white/80 hover:text-white hover:bg-white/10 group relative"
+          [class.active-nav-link]="rla.isActive"
+        >
+          @if (rla.isActive) {
+            <span class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-emerald-400"></span>
           }
-        "
-        onmouseout="
-          if (!this.classList.contains('active')) {
-            this.style.background = 'transparent';
-          }
-        ">
-        @if (rla.isActive) {
-        <span style="position: absolute; left: 0; top: 4px; bottom: 4px; width: 3px; border-radius: 0 3px 3px 0; background: #e2f3af;"></span>
-        }
-        <span class="material-symbols-outlined flex-shrink-0" style="font-size: 20px; color: #ffffff">{{ item.icon
-          }}</span>
-        <span class="sb-label overflow-hidden whitespace-nowrap transition-all duration-300"
-          style="letter-spacing: 0.2px">{{ item.labelKey | translate }}</span>
-      </a>
+          <span class="material-symbols-outlined text-[20px] transition-transform group-hover:scale-110" [class.text-emerald-400]="rla.isActive">
+            {{ item.icon }}
+          </span>
+          <span class="truncate">{{ item.label }}</span>
+        </a>
       }
     </nav>
 
-    <!-- Logout -->
-    <div style="border-top: 1px solid rgba(255, 255, 255, 0.14); padding: 12px 10px; flex-shrink: 0">
-      <button type="button" (click)="confirmLogout()"
-        class="sb-row sb-nav-item w-full flex items-center gap-3 rounded-lg text-sm font-semibold transition-all duration-150"
-        title="Sign out" style="color: #ffffff; padding: 10px 14px"
-        onmouseover="this.style.background = 'rgba(255,255,255,0.09)'"
-        onmouseout="this.style.background = 'transparent'">
-        <span class="material-symbols-outlined flex-shrink-0" style="font-size: 20px">logout</span>
-        <span class="sb-label overflow-hidden whitespace-nowrap transition-all duration-300">{{ 'AUTH.LOGOUT' | translate }}</span>
+    <!-- VIP Perks & Help Card -->
+    <div class="p-4 mx-3 mb-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs flex-shrink-0 text-xs">
+      <div class="flex items-center gap-2 mb-1">
+        <span class="material-symbols-outlined text-amber-400 text-base">verified</span>
+        <span class="font-bold text-white">VIP Concierge Care</span>
+      </div>
+      <p class="text-[11px] text-white/70 leading-relaxed mb-2.5">
+        24/7 Roadside Assistance & Concierge included with every rental.
+      </p>
+      <a href="tel:+85512345678" class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300 hover:text-emerald-200">
+        <span class="material-symbols-outlined text-[13px]">call</span>
+        <span>+855 12 345 678</span>
+      </a>
+    </div>
+
+    <!-- Sign Out Button -->
+    <div class="p-3 border-t border-white/10 flex-shrink-0">
+      <button
+        type="button"
+        (click)="confirmLogout()"
+        class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white/70 hover:text-white hover:bg-rose-500/20 transition-all cursor-pointer"
+      >
+        <span class="material-symbols-outlined text-[20px]">logout</span>
+        <span>{{ 'AUTH.LOGOUT' | translate }}</span>
       </button>
     </div>
   </aside>
 
-  <!-- ============ MAIN CONTENT ============ -->
-  <div class="customer-main flex-1 flex flex-col min-h-screen transition-all duration-300" style="min-width: 0">
+  <!-- ============ MAIN CONTENT SHELL ============ -->
+  <div class="flex-1 flex flex-col min-h-screen transition-all duration-300 lg:pl-64 min-w-0">
 
-    <!-- ============ TOP HEADER ============ -->
-    <header
-      class="flex items-center justify-between px-4 sm:px-6 md:px-12 lg:px-8 h-[64px] sm:h-[72px] sticky top-0 z-30 transition-all duration-300 bg-[#064022] lg:bg-white lg:border-b lg:border-gray-100">
-
-      <!-- Left: Logo (Mobile Only) -->
-      <div class="flex items-center gap-3 sm:gap-4 lg:hidden">
-        <div class="w-8 h-8 bg-white rounded-[10px] flex items-center justify-center p-1">
-          <img src="/logo.jpg" alt="Cambo Rent" class="w-full h-full object-contain" />
-        </div>
-        <span class="font-medium text-white text-[16px] tracking-tight">Cambo Rent</span>
-      </div>
-
-      <!-- Left: Role Badge & Page Title (Desktop Only) -->
-      <div class="hidden lg:flex items-center gap-4 min-w-[150px]">
-        <div class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 font-semibold text-sm px-4 py-2 rounded-full border border-emerald-200 shadow-sm cursor-default select-none">
-          <span class="material-symbols-outlined text-[18px]">account_circle</span>
-          {{ 'LAYOUT.CUSTOMER' | translate }}
-        </div>
-      </div>
-
-      <!-- Center: Search Bar (Desktop Only) -->
-      <div class="hidden lg:flex flex-1 max-w-2xl items-center mx-auto">
-        <div class="relative w-full">
-          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" style="font-size: 20px;">search</span>
-          <input type="text" (input)="onGlobalSearch($event)" [placeholder]="'LAYOUT.SEARCH_PLACEHOLDER' | translate" class="w-full bg-gray-50 border border-gray-200 text-gray-800 text-[0.95rem] font-medium rounded-full focus:ring-2 focus:ring-[#10b981] focus:border-transparent block pl-12 pr-20 py-2.5 transition-all outline-none shadow-sm">
-          <div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5 text-[10px] text-gray-400 font-bold">
-            <span class="px-1.5 py-0.5 rounded border border-gray-200 bg-white shadow-sm">⌘</span>
-            <span class="px-1.5 py-0.5 rounded border border-gray-200 bg-white shadow-sm">K</span>
+    <!-- Top Sticky Header -->
+    <header class="h-16 sm:h-18 sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 transition-all">
+      
+      @if (mobileSearchOpen()) {
+        <!-- Mobile Full-Width Search Bar -->
+        <div class="flex items-center gap-2 w-full animate-[fadeIn_0.15s_ease-out]">
+          <div class="relative flex-1">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-emerald-700 text-lg pointer-events-none">search</span>
+            <input
+              type="text"
+              autofocus
+              (input)="onGlobalSearch($event)"
+              placeholder="Search vehicles, brands, or cities..."
+              class="w-full pl-9 pr-9 py-2 rounded-xl bg-slate-100 border border-emerald-600/30 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 outline-none transition-all"
+            />
+            <button
+              type="button"
+              (click)="toggleMobileSearch()"
+              class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+              aria-label="Close search"
+            >
+              <span class="material-symbols-outlined text-base">close</span>
+            </button>
           </div>
-        </div>
-      </div>
-
-      <!-- Right: Actions -->
-      <div class="flex items-center justify-end gap-3 sm:gap-5 text-white lg:text-gray-600">
-        
-        <!-- Vertical Divider (Desktop Only) -->
-        <div class="w-px h-6 bg-gray-200 hidden lg:block"></div>
-
-        <!-- Language Toggle -->
-        <button
-          type="button"
-          (click)="lang.cycleLang()"
-          class="text-white lg:text-gray-500 hover:opacity-80 transition-opacity flex items-center justify-center relative w-8 h-8 sm:w-10 sm:h-10"
-          aria-label="Toggle Language"
-        >
-          <span class="text-2xl leading-none" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));">{{ lang.currentFlag() }}</span>
-        </button>
-
-        <!-- Notifications -->
-        <div class="relative">
-          <button type="button" (click)="notificationMenuOpen.set(!notificationMenuOpen()); profileMenuOpen.set(false)" class="text-white lg:text-gray-500 hover:opacity-80 transition-opacity flex items-center justify-center relative w-8 h-8 sm:w-10 sm:h-10">
-            <span class="material-symbols-outlined text-[22px] sm:text-[24px]">notifications</span>
-            @if (notifications.unreadCount() > 0) {
-              <span class="absolute top-0 right-0 sm:top-1 sm:right-1 w-[14px] h-[14px] sm:w-[16px] sm:h-[16px] bg-[#f97316] rounded-full text-[9px] sm:text-[10px] font-bold flex items-center justify-center text-white border border-[#064022] lg:border-transparent">{{ notifications.unreadCount() }}</span>
-            }
+          <button
+            type="button"
+            (click)="toggleMobileSearch()"
+            class="px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer shrink-0"
+          >
+            Cancel
           </button>
         </div>
+      } @else {
+        <!-- Standard Header Content -->
+        <!-- Left: Mobile Menu Toggle + Mobile Brand Logo / Desktop Breadcrumb -->
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <button
+            type="button"
+            (click)="toggleSidebar()"
+            class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer shrink-0"
+            aria-label="Toggle menu"
+          >
+            <span class="material-symbols-outlined text-xl">menu</span>
+          </button>
 
-        <!-- Profile -->
-        @if (auth.user(); as user) {
-        <button type="button" (click)="profileMenuOpen.set(!profileMenuOpen()); notificationMenuOpen.set(false)" class="flex items-center gap-1 sm:gap-2.5 hover:opacity-85 transition-opacity pl-1 sm:pl-2">
-          <span class="w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-[11px] sm:text-[14px] font-medium text-white border border-white/30 lg:border-transparent bg-transparent lg:bg-[#064022] flex-shrink-0 shadow-sm border border-white/40">
-            {{ user.name?.charAt(0)?.toUpperCase() || 'H' }}
-          </span>
-          <span class="hidden md:block font-medium text-[14px] text-white lg:text-gray-700 ml-1">{{ userName }}</span>
-          <span class="hidden md:block material-symbols-outlined text-white/80 lg:text-gray-400" style="font-size: 16px;">expand_more</span>
-        </button>
-        }
-      </div>
+          <!-- Mobile Brand Logo / Title -->
+          <div class="flex items-center gap-2 lg:hidden min-w-0">
+            <div class="w-7 h-7 rounded-lg bg-emerald-800 p-0.5 flex items-center justify-center shrink-0 shadow-xs">
+              <span class="material-symbols-outlined text-white text-base">directions_car</span>
+            </div>
+            <span class="font-black text-sm text-slate-900 tracking-tight truncate">Cambo Rent</span>
+          </div>
+
+          <!-- Desktop Breadcrumbs -->
+          <div class="hidden lg:flex items-center gap-2">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/80">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+              <span>Cambo Rent Verified</span>
+            </div>
+            <span class="text-xs text-slate-400">•</span>
+            <span class="text-xs font-bold text-slate-600">{{ pageLabel() }}</span>
+          </div>
+        </div>
+
+        <!-- Center: Desktop Global Search Bar (hidden on mobile) -->
+        <div class="hidden sm:block flex-1 max-w-lg mx-auto px-2">
+          <div class="relative w-full">
+            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none">search</span>
+            <input
+              type="text"
+              (input)="onGlobalSearch($event)"
+              placeholder="Search vehicles, brands, or cities... (⌘K)"
+              class="w-full pl-10 pr-16 py-2 rounded-xl bg-slate-100/80 border border-transparent hover:bg-slate-100 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 text-xs sm:text-sm font-semibold text-slate-800 placeholder-slate-400 outline-none transition-all"
+            />
+            <div class="hidden md:flex absolute right-2.5 top-1/2 -translate-y-1/2 items-center gap-0.5 text-[10px] text-slate-400 font-bold bg-white px-1.5 py-0.5 rounded border border-slate-200 shadow-2xs pointer-events-none">
+              <span>⌘</span>
+              <span>K</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Header Actions -->
+        <div class="flex items-center gap-1 sm:gap-2.5 flex-shrink-0">
+          
+          <!-- Mobile Search Trigger Button -->
+          <button
+            type="button"
+            (click)="toggleMobileSearch()"
+            class="sm:hidden p-2 rounded-xl hover:bg-slate-100 text-slate-600 transition-colors flex items-center justify-center cursor-pointer"
+            title="Search"
+            aria-label="Open search"
+          >
+            <span class="material-symbols-outlined text-xl">search</span>
+          </button>
+
+          <!-- Marketplace Stores Quick Link -->
+          <a
+            routerLink="/stores"
+            class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200 transition-colors shadow-2xs"
+            title="Browse partner marketplace stores"
+          >
+            <span class="material-symbols-outlined text-[16px] text-emerald-700">storefront</span>
+            <span>Stores</span>
+          </a>
+
+          <!-- Language Selector -->
+          <button
+            type="button"
+            (click)="lang.cycleLang()"
+            class="p-1.5 sm:p-2 rounded-xl hover:bg-slate-100 text-slate-600 transition-colors flex items-center justify-center cursor-pointer"
+            title="Switch language"
+          >
+            <span class="text-lg sm:text-xl leading-none">{{ lang.currentFlag() }}</span>
+          </button>
+
+          <!-- Notification Bell -->
+          <div class="relative">
+            <button
+              type="button"
+              (click)="notificationMenuOpen.set(!notificationMenuOpen()); profileMenuOpen.set(false)"
+              class="p-1.5 sm:p-2 rounded-xl hover:bg-slate-100 text-slate-600 transition-colors relative flex items-center justify-center cursor-pointer"
+              title="Notifications"
+            >
+              <span class="material-symbols-outlined text-xl">notifications</span>
+              @if (notifications.unreadCount() > 0) {
+                <span class="absolute top-1 right-1 w-4 h-4 bg-rose-500 rounded-full text-[9px] font-black flex items-center justify-center text-white border-2 border-white">
+                  {{ notifications.unreadCount() }}
+                </span>
+              }
+            </button>
+          </div>
+
+          <!-- Vertical Divider -->
+          <div class="w-px h-6 bg-slate-200 hidden sm:block"></div>
+
+          <!-- Profile Avatar & Dropdown -->
+          @if (auth.user(); as user) {
+            <button
+              type="button"
+              (click)="profileMenuOpen.set(!profileMenuOpen()); notificationMenuOpen.set(false)"
+              class="flex items-center gap-1 sm:gap-2 p-1 sm:p-1.5 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
+            >
+              <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#0B3D20] text-white text-xs font-black flex items-center justify-center shadow-xs">
+                {{ user.name?.charAt(0)?.toUpperCase() || 'C' }}
+              </span>
+              <span class="hidden md:block text-xs font-bold text-slate-800 max-w-[100px] truncate">
+                {{ userName }}
+              </span>
+              <span class="material-symbols-outlined text-slate-400 text-sm">expand_more</span>
+            </button>
+          }
+
+        </div>
+      }
     </header>
 
-    <!-- Page Content -->
+    <!-- Page Content View -->
     <main class="flex-1 overflow-auto w-full flex flex-col">
       <router-outlet />
       <!-- Spacer for mobile bottom nav -->
       <div class="h-28 lg:hidden flex-shrink-0 w-full"></div>
     </main>
+
   </div>
 
-  <!-- ============ PROFILE DROPDOWN ============ -->
+  <!-- ============ PROFILE DROPDOWN MODAL ============ -->
   @if (profileMenuOpen()) {
-  <div class="fixed inset-0 z-40" (click)="profileMenuOpen.set(false)"></div>
-  <div
-    class="fixed top-16 right-4 md:right-8 z-50 w-64 bg-white rounded-2xl shadow-xl border border-slate-200/50 overflow-hidden">
-    @if (auth.user(); as user) {
-    <div class="flex items-center gap-3 px-4 py-4 border-b border-slate-100">
-      <span class="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0"
-        style="background: #0B3D20">
-        {{ user.name?.charAt(0)?.toUpperCase() || 'U' }}
-      </span>
-      <div class="min-w-0">
-        <p class="text-sm font-semibold text-slate-800 truncate">{{ user.name }}</p>
-        <p class="text-xs text-slate-500 truncate">{{ user.email }}</p>
+    <div class="fixed inset-0 z-40" (click)="profileMenuOpen.set(false)"></div>
+    <div class="fixed top-18 right-4 md:right-8 z-50 w-72 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-[scaleUp_0.15s_ease-out]">
+      @if (auth.user(); as user) {
+        <div class="p-4 border-b border-slate-100 flex items-center gap-3 bg-slate-50/60">
+          <div class="w-10 h-10 rounded-full bg-[#0B3D20] text-white flex items-center justify-center font-black text-sm flex-shrink-0">
+            {{ user.name?.charAt(0)?.toUpperCase() || 'U' }}
+          </div>
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-slate-900 truncate">{{ user.name }}</p>
+            <p class="text-xs text-slate-500 truncate">{{ user.email }}</p>
+          </div>
+        </div>
+      }
+
+      <div class="p-2 space-y-0.5">
+        <a
+          routerLink="/customer/profile"
+          (click)="profileMenuOpen.set(false)"
+          class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-emerald-800 transition-colors"
+        >
+          <span class="material-symbols-outlined text-base text-slate-400">person</span>
+          <span>My Profile</span>
+        </a>
+
+        <a
+          routerLink="/customer/bookings"
+          (click)="profileMenuOpen.set(false)"
+          class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-emerald-800 transition-colors"
+        >
+          <span class="material-symbols-outlined text-base text-slate-400">receipt_long</span>
+          <span>My Bookings</span>
+        </a>
+
+        <a
+          routerLink="/customer/payments"
+          (click)="profileMenuOpen.set(false)"
+          class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 hover:text-emerald-800 transition-colors"
+        >
+          <span class="material-symbols-outlined text-base text-slate-400">payments</span>
+          <span>Payments & Billing</span>
+        </a>
+
+        <div class="pt-1 mt-1 border-t border-slate-100">
+          <button
+            type="button"
+            (click)="profileMenuOpen.set(false); confirmLogout()"
+            class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+          >
+            <span class="material-symbols-outlined text-base text-rose-500">logout</span>
+            <span>Sign Out</span>
+          </button>
+        </div>
       </div>
     </div>
-    }
-    <div class="px-2 pb-2 mt-2">
-      <a routerLink="/customer/profile"
-        class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition-colors"
-        (click)="profileMenuOpen.set(false)">
-        <span class="material-symbols-outlined" style="font-size: 18px">manage_accounts</span>
-        {{ 'LAYOUT.MY_PROFILE' | translate }}
-      </a>
-      <a routerLink="/customer/bookings"
-        class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-800 transition-colors"
-        (click)="profileMenuOpen.set(false)">
-        <span class="material-symbols-outlined" style="font-size: 18px">receipt_long</span>
-        {{ 'LAYOUT.MY_BOOKINGS' | translate }}
-      </a>
-      <button type="button" (click)="profileMenuOpen.set(false); confirmLogout()"
-        class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-500 hover:text-red-600 hover:bg-red-50 transition-colors mt-1">
-        <span class="material-symbols-outlined" style="font-size: 18px">logout</span>
-        {{ 'AUTH.LOGOUT' | translate }}
-      </button>
-    </div>
-  </div>
   }
 
   <!-- ============ NOTIFICATIONS DROPDOWN ============ -->
   @if (notificationMenuOpen()) {
-  <div class="fixed inset-0 z-40" (click)="notificationMenuOpen.set(false)"></div>
-  <div class="fixed top-16 right-4 md:right-20 z-50 w-80 md:w-96 bg-white rounded-2xl shadow-xl border border-slate-200/50 overflow-hidden flex flex-col max-h-[80vh]">
-    <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50/50">
-      <h3 class="font-bold text-slate-800 text-[15px]">{{ 'LAYOUT.NOTIFICATIONS' | translate }}</h3>
-      @if (notifications.unreadCount() > 0) {
-        <button (click)="notifications.markAllAsRead().subscribe()" class="text-xs font-semibold text-[#0B3D20] hover:text-[#064022]">{{ 'LAYOUT.MARK_ALL_READ' | translate }}</button>
-      }
-    </div>
-    
-    <div class="overflow-y-auto flex-1 p-2 space-y-1">
-      @if (notifications.notifications().length === 0) {
-        <div class="py-8 text-center flex flex-col items-center">
-          <div class="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mb-3">
-            <span class="material-symbols-outlined text-slate-300 text-2xl">notifications_off</span>
+    <div class="fixed inset-0 z-40" (click)="notificationMenuOpen.set(false)"></div>
+    <div class="fixed top-18 right-4 md:right-20 z-50 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-[scaleUp_0.15s_ease-out]">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-sm font-black text-slate-900 m-0">Notifications</h3>
+        <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+          {{ notifications.unreadCount() }} New
+        </span>
+      </div>
+
+      <div class="max-h-80 overflow-y-auto divide-y divide-slate-100">
+        @if (notifications.notifications().length === 0) {
+          <div class="p-8 text-center text-slate-400">
+            <span class="material-symbols-outlined text-3xl mb-1">notifications_off</span>
+            <p class="text-xs font-semibold">No notifications right now</p>
           </div>
-          <p class="text-slate-500 text-sm font-medium">{{ 'LAYOUT.NO_NOTIFICATIONS' | translate }}</p>
-        </div>
-      } @else {
-        @for (notif of notifications.notifications(); track notif._id) {
-          <button (click)="handleNotificationClick(notif)" 
-            class="w-full text-left p-3 rounded-xl hover:bg-slate-50 transition-colors flex gap-3 group relative"
-            [class.bg-slate-50]="!notif.read"
-            [class.border]="!notif.read"
-            [class.border-slate-100]="!notif.read">
-            
-            @if (!notif.read) {
-              <div class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-[#f97316] rounded-r-full"></div>
-            }
-            
-            <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-              [class.bg-[#0B3D20]/10]="notif.type === 'booking'"
-              [class.bg-blue-500/10]="notif.type === 'system'"
-              [class.bg-amber-500/10]="notif.type === 'promotion'">
-              <span class="material-symbols-outlined text-[18px]"
-                [class.text-[#0B3D20]]="notif.type === 'booking'"
-                [class.text-blue-600]="notif.type === 'system'"
-                [class.text-amber-600]="notif.type === 'promotion'">
-                {{ notif.type === 'booking' ? 'receipt_long' : notif.type === 'promotion' ? 'local_offer' : 'info' }}
-              </span>
+        } @else {
+          @for (notif of notifications.notifications(); track notif._id) {
+            <div
+              (click)="handleNotificationClick(notif)"
+              class="p-3.5 hover:bg-slate-50 transition-colors cursor-pointer flex items-start gap-3"
+              [class.bg-emerald-50/40]="!notif.read"
+            >
+              <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-base">notifications</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-bold text-slate-900 leading-snug">{{ notif.title }}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-2">{{ notif.message }}</p>
+                <span class="text-[10px] text-slate-400 mt-1 block">{{ notif.createdAt | date:'shortTime' }}</span>
+              </div>
             </div>
-            
-            <div class="flex-1 min-w-0 py-0.5">
-              <p class="text-[13px] font-semibold text-slate-800 mb-0.5" [class.font-bold]="!notif.read">{{ notif.title }}</p>
-              <p class="text-[12px] text-slate-500 leading-snug">{{ notif.message }}</p>
-              <p class="text-[10px] font-medium text-slate-400 mt-1.5">{{ notif.createdAt | date:'short' }}</p>
-            </div>
-          </button>
+          }
         }
-      }
+      </div>
     </div>
-  </div>
   }
 
-  <!-- Mobile Bottom Navigation -->
-  <app-mobile-bottom-nav></app-mobile-bottom-nav>
-
-<app-customer-chat-widget></app-customer-chat-widget>
 </div>
+
+<!-- Mobile Bottom Navigation Widget -->
+<app-mobile-bottom-nav></app-mobile-bottom-nav>
+
+<!-- Customer Chat Concierge Widget -->
+<app-customer-chat-widget></app-customer-chat-widget>

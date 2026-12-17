@@ -169,6 +169,57 @@
     </div>
   </section>
 
+  <!-- Top Stores Section -->
+  @if (topStores().length > 0) {
+    <section class="landing-section reveal-on-scroll">
+      <div class="section-container">
+        <div class="section-heading">
+          <span class="landing-kicker stagger-el">Premium Partners</span>
+          <h2 class="stagger-el">Top Marketplace Stores</h2>
+          <p class="stagger-el">Discover top-rated rental companies in Cambodia.</p>
+        </div>
+
+        <div class="top-stores-grid stagger-el">
+          @for (store of topStores(); track store._id) {
+            <a [routerLink]="['/store', store.slug]" class="top-store-card">
+              <div class="store-cover-mini">
+                @if (store.coverImage) {
+                  <img [src]="store.coverImage" [alt]="store.name + ' cover'">
+                } @else {
+                  <div class="cover-placeholder-mini"></div>
+                }
+                <div class="store-logo-mini">
+                  @if (store.logo) {
+                    <img [src]="store.logo" [alt]="store.name + ' logo'">
+                  } @else {
+                    <div class="logo-text-mini">{{ store.name.charAt(0).toUpperCase() }}</div>
+                  }
+                </div>
+              </div>
+              <div class="store-info-mini">
+                <h3>{{ store.name }}</h3>
+                <div class="store-rating-mini">
+                  <span class="material-symbols-outlined star-icon">star</span>
+                  <strong>{{ store.rating | number:'1.1-1' }}</strong>
+                  <span>({{ store.reviewCount }})</span>
+                </div>
+                <div class="store-location-mini">
+                  <span class="material-symbols-outlined">location_on</span>
+                  {{ store.location?.city || 'Cambodia' }}
+                </div>
+              </div>
+            </a>
+          }
+        </div>
+        <div class="view-all-stores-wrapper stagger-el" style="text-align: center; margin-top: 40px;">
+          <a routerLink="/stores" class="btn-outline" style="border-radius: 99px; padding: 12px 32px; font-weight: bold; border-color: var(--color-primary); color: var(--color-primary);">
+            View All Stores
+          </a>
+        </div>
+      </div>
+    </section>
+  }
+
   <section class="landing-section reveal-on-scroll">
     <div class="section-container">
       <div class="section-heading">

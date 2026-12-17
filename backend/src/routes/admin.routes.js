@@ -10,7 +10,14 @@ const {
   getPaymentMethods,
   exportData,
   clearCache,
+  listStores,
+  getStore,
+  approveStore,
+  rejectStore,
+  suspendStore,
+  updateStore,
 } = require('../controllers/adminController');
+const { mongoIdRule } = require('../middleware/validate');
 const { protect } = require('../middleware/auth');
 const { requireAdmin } = require('../middleware/role');
 
@@ -25,5 +32,13 @@ router.get('/revenue-breakdown', getRevenueBreakdown);
 router.get('/payment-methods', getPaymentMethods);
 router.post('/data/export', exportData);
 router.post('/data/clear-cache', clearCache);
+
+// Store management
+router.get('/stores', listStores);
+router.get('/stores/:id', mongoIdRule('id'), getStore);
+router.put('/stores/:id/approve', mongoIdRule('id'), approveStore);
+router.put('/stores/:id/reject', mongoIdRule('id'), rejectStore);
+router.put('/stores/:id/suspend', mongoIdRule('id'), suspendStore);
+router.put('/stores/:id', mongoIdRule('id'), updateStore);
 
 module.exports = router;

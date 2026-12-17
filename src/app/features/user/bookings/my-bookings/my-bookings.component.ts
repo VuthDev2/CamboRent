@@ -38,6 +38,8 @@ export class MyBookingsComponent implements OnInit {
   readonly bookings = signal<Booking[]>([]);
   readonly filter = signal<BookingFilter>('pending'); // Default to Upcoming (pending)
 
+  readonly copiedId = signal<string | null>(null);
+
   ngOnInit() {
     this.loadBookings();
   }
@@ -46,7 +48,7 @@ export class MyBookingsComponent implements OnInit {
     this.loading.set(true);
     this.bookingService.getBookings().subscribe({
       next: (res) => {
-        this.bookings.set(res.bookings);
+        this.bookings.set(res.bookings || []);
         this.loading.set(false);
       },
       error: () => {
@@ -60,8 +62,15 @@ export class MyBookingsComponent implements OnInit {
     this.filter.set(f);
   }
 
+  getCount(key: BookingFilter): number {
+    const list = this.bookings();
+    if (key === 'all') return list.length;
+    return list.filter((b) => b.status === key).length;
+  }
+
   readonly tabs = computed(() => {
     return [
+      { key: 'all' as BookingFilter, label: 'All Trips' },
       { key: 'pending' as BookingFilter, label: 'Upcoming' },
       { key: 'confirmed' as BookingFilter, label: 'Ongoing' },
       { key: 'completed' as BookingFilter, label: 'Completed' },
@@ -76,8 +85,17 @@ export class MyBookingsComponent implements OnInit {
   });
 
   cancel(id: string) {
-    if (confirm('Cancel this booking? This action cannot be undone.')) {
+    if (confirm('Cancel this booking reservation? This action cannot be undone.')) {
       this.bookingService.cancelBooking(id).subscribe(() => this.loadBookings());
+    }
+  }
+
+  copyBookingId(id: string) {
+    const formatted = 'CRB' + id.substring(id.length - 6).toUpperCase();
+    if (navigator?.clipboard) {
+      navigator.clipboard.writeText(formatted);
+      this.copiedId.set(id);
+      setTimeout(() => this.copiedId.set(null), 2200);
     }
   }
 
@@ -94,38 +112,35 @@ export class MyBookingsComponent implements OnInit {
     const active = all.filter(
       (b) => b.status === 'pending' || b.status === 'confirmed'
     ).length;
-    const unpaid = all.filter((b) => b.paymentStatus === 'unpaid').length;
+    const completed = all.filter((b) => b.status === 'completed').length;
     const spent = all
-      .filter((b) => b.paymentStatus === 'paid')
+      .filter((b) => b.paymentStatus === 'paid' || b.status === 'completed')
       .reduce((sum, b) => sum + (Number(b.totalPrice) || 0), 0);
     return [
       {
         label: 'Total Bookings',
         value: String(all.length),
         icon: 'receipt_long',
-        bg: 'rgba(123, 160, 91, 0.14)',
-        color: '#60a5fa',
+        color: '#10b981',
       },
       {
-        label: 'Active',
+        label: 'Active & Upcoming',
         value: String(active),
-        icon: 'directions_car',
-        bg: 'rgba(123, 160, 91, 0.14)',
-        color: 'var(--color-primary)',
+        icon: 'calendar_month',
+        color: '#3b82f6',
       },
       {
-        label: 'Awaiting Payment',
-        value: String(unpaid),
-        icon: 'payments',
-        bg: 'rgba(245, 158, 11, 0.14)',
-        color: '#fbbf24',
+        label: 'Completed Trips',
+        value: String(completed),
+        icon: 'verified',
+        color: '#059669',
       },
       {
-        label: 'Total Spent',
+        label: 'Total Invested',
         value: `$${spent.toFixed(2)}`,
-        icon: 'savings',
-        bg: 'rgba(123, 160, 91, 0.14)',
-        color: '#a78bfa',
+        sub: `≈ ${this.toKhr(spent)}`,
+        icon: 'payments',
+        color: '#8b5cf6',
       },
     ];
   }
@@ -171,9 +186,35 @@ export class MyBookingsComponent implements OnInit {
     return '';
   }
 
+  getVehicleType(v: string | Vehicle | any): string {
+    if (typeof v === 'object' && v?.type) return v.type;
+    return 'Vehicle';
+  }
+
+  getStoreName(booking: Booking): string {
+    if (booking.storeId && typeof booking.storeId === 'object' && booking.storeId.name) {
+      return booking.storeId.name;
+    }
+    return 'Cambo Rent Verified Partner';
+  }
+
+  getStoreSlug(booking: Booking): string {
+    if (booking.storeId && typeof booking.storeId === 'object') {
+      return booking.storeId.slug || booking.storeId._id || '';
+    }
+    return '';
+  }
+
+  getStoreLocation(booking: Booking): string {
+    if (booking.storeId && typeof booking.storeId === 'object' && booking.storeId.address) {
+      return booking.storeId.address;
+    }
+    return this.getVehicleLocation(booking.vehicleId) || 'Phnom Penh, Cambodia';
+  }
+
   getVehicleImage(v: string | Vehicle | any): string {
     if (typeof v === 'object' && v?.images?.[0]) return v.images[0];
-    return '';
+    return '/assets/images/default-car.png';
   }
 
   rentalLabel(booking: Booking): string {
@@ -196,5 +237,13 @@ export class MyBookingsComponent implements OnInit {
 
   getPaymentDot(status: string): string {
     return PAYMENT_CONFIG[status]?.dot || 'neutral';
+  }
+
+  getAgreementUrl(bookingId: string): string {
+    return this.bookingService.getAgreementUrl(bookingId);
+  }
+
+  toKhr(usd: number): string {
+    return Math.round((usd || 0) * 4100).toLocaleString('en-US') + ' ៛';
   }
 }

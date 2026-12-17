@@ -2,9 +2,9 @@ const express = require('express');
 const router = express.Router();
 const ctrl = require('../controllers/reportController');
 const { protect } = require('../middleware/auth');
-const { requireAdmin } = require('../middleware/role');
+const { requireVendor } = require('../middleware/role');
 
-const guard = [protect, requireAdmin];
+const guard = [protect, requireVendor];
 
 router.get('/summary',                ...guard, ctrl.getSummary);
 router.get('/revenue',                ...guard, ctrl.getRevenue);

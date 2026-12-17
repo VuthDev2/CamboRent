@@ -1,104 +1,161 @@
 <div class="min-h-full">
   <div class="p-6 md:p-8">
-    <!-- ===== Page header ===== -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+    <!-- ===== Page Header ===== -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
       <div>
-        <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Dashboard</h1>
+        <p class="text-sm text-slate-400 font-medium mb-1">Welcome back, Admin</p>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-slate-800 tracking-tight">Dashboard</h1>
         <p class="text-sm text-slate-400 mt-0.5">{{ today | date: 'EEEE, MMMM d, y' }}</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 px-4 py-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-bold text-emerald-700 shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          System Online
+        </div>
       </div>
     </div>
 
-    <!-- ===== Stat cards ===== -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+    <!-- ===== Stat Cards ===== -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 mb-8">
       @for (s of statCards(); track s.label) {
-        <div
-          class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition-shadow duration-200"
-        >
-          <div class="flex items-start justify-between mb-4">
-            <div
-              class="w-11 h-11 rounded-xl flex items-center justify-center"
-              style="background: #1e3326"
-            >
-              <span class="material-symbols-outlined text-white" style="font-size: 20px">{{
-                s.icon
-              }}</span>
+        <div class="stat-card group">
+          <div class="flex items-start justify-between mb-3">
+            <div class="stat-icon-box" [style.background]="s.iconBg || '#1e3326'">
+              <span class="material-symbols-outlined text-white" style="font-size: 20px">{{ s.icon }}</span>
             </div>
-            <span
-              class="flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full"
-              [class]="s.positive ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'"
-            >
-              <span class="material-symbols-outlined" style="font-size: 13px">{{
-                s.positive ? 'trending_up' : 'trending_down'
-              }}</span>
+            <span class="flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full"
+              [class]="s.positive ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-500'">
+              <span class="material-symbols-outlined" style="font-size: 12px">{{ s.positive ? 'trending_up' : 'trending_down' }}</span>
               {{ s.change }}
             </span>
           </div>
-          <p class="text-2xl font-bold text-slate-800 tracking-tight mb-0.5">{{ s.value }}</p>
-          <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">{{ s.label }}</p>
+          <p class="text-xl md:text-2xl font-extrabold text-slate-800 tracking-tight mb-0.5">{{ s.value }}</p>
+          <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">{{ s.label }}</p>
         </div>
       }
     </div>
 
-    <!-- ===== Charts row ===== -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-8">
-      <!-- Revenue -->
-      <div class="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+    <!-- ===== Charts + Quick Actions Row ===== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-8">
+
+      <!-- Revenue Chart -->
+      <div class="lg:col-span-7 chart-card">
         <div class="flex items-center justify-between mb-6">
           <div>
-            <h2 class="text-base font-bold text-slate-800">Revenue Overview</h2>
+            <h2 class="text-base font-extrabold text-slate-800">Revenue Overview</h2>
             <p class="text-xs text-slate-400 mt-0.5">Monthly performance · 2026</p>
           </div>
-          <div
-            class="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-600 font-medium"
-          >
-            2026 <span class="material-symbols-outlined" style="font-size: 14px">expand_more</span>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+              <span class="w-2.5 h-2.5 rounded-full" style="background: #2d5a3d"></span> Revenue
+            </div>
           </div>
         </div>
-        <div style="height: 220px; position: relative">
+        <div style="height: 240px; position: relative">
           <canvas #revenueChart></canvas>
         </div>
       </div>
 
-      <!-- Popular vehicles -->
-      <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
-        <div class="flex items-center justify-between mb-5">
-          <h2 class="text-base font-bold text-slate-800">Popular Vehicles</h2>
-          <button
-            class="text-xs font-medium text-emerald-600 hover:text-emerald-700 flex items-center gap-1"
-          >
-            View all
-            <span class="material-symbols-outlined" style="font-size: 13px">north_east</span>
-          </button>
+      <!-- Quick Actions + Fleet Utilization -->
+      <div class="lg:col-span-5 flex flex-col gap-5">
+        <!-- Quick Actions -->
+        <div class="chart-card">
+          <h2 class="text-base font-extrabold text-slate-800 mb-4">Quick Actions</h2>
+          <div class="grid grid-cols-2 gap-3">
+            @for (action of quickActions; track action.label) {
+              <a [routerLink]="action.route" class="quick-action-btn group/qa">
+                <div class="qa-icon" [style.background]="action.iconBg">
+                  <span class="material-symbols-outlined text-white" style="font-size: 18px">{{ action.icon }}</span>
+                </div>
+                <span class="text-[12px] font-bold text-slate-700 group-hover/qa:text-slate-900">{{ action.label }}</span>
+              </a>
+            }
+          </div>
         </div>
-        <div class="space-y-5">
-          <div style="height: 220px; position: relative">
+
+        <!-- Fleet Utilization Donut -->
+        <div class="chart-card">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-extrabold text-slate-800">Fleet Utilization</h2>
+            @if (fleetUtilizationPercent() > 0) {
+              <span class="text-lg font-extrabold text-emerald-600">{{ fleetUtilizationPercent() }}%</span>
+            }
+          </div>
+          <div style="height: 180px; position: relative">
             <canvas #popularChart></canvas>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ===== Recent bookings ===== -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    <!-- ===== Booking Status + Popular Vehicles Row ===== -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-8">
+      <!-- Booking Status Breakdown -->
+      <div class="chart-card">
+        <h2 class="text-base font-extrabold text-slate-800 mb-5">Booking Status</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          @for (status of bookingStatuses(); track status.label) {
+            <div class="status-card" [style.border-color]="status.borderColor">
+              <div class="status-dot" [style.background]="status.color"></div>
+              <div>
+                <p class="text-xl font-extrabold text-slate-800">{{ status.count }}</p>
+                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">{{ status.label }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Popular Vehicles -->
+      <div class="chart-card">
+        <div class="flex items-center justify-between mb-5">
+          <h2 class="text-base font-extrabold text-slate-800">Top Vehicles</h2>
+          <a routerLink="/admin/vehicles" class="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1">
+            View all <span class="material-symbols-outlined" style="font-size: 13px">north_east</span>
+          </a>
+        </div>
+        <div class="space-y-3">
+          @for (v of vehicles(); track v.name; let i = $index) {
+            <div class="popular-vehicle-row">
+              <div class="popular-rank" [style.background]="i === 0 ? '#f59e0b' : i === 1 ? '#94a3b8' : i === 2 ? '#b45309' : '#e2e8f0'"
+                [style.color]="i < 3 ? '#fff' : '#64748b'">
+                {{ i + 1 }}
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-bold text-slate-800 truncate">{{ v.name }}</p>
+                <p class="text-[11px] text-slate-400 font-medium">{{ v.type }}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-sm font-extrabold text-slate-800">{{ v.bookings }}</p>
+                <p class="text-[10px] text-slate-400 font-medium">bookings</p>
+              </div>
+            </div>
+          }
+          @if (vehicles().length === 0) {
+            <div class="text-center py-6 text-slate-400 text-sm font-medium">No vehicle data available</div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Recent Bookings Table ===== -->
+    <div class="chart-card overflow-hidden !p-0">
       <div class="flex items-center justify-between px-6 py-5 border-b border-slate-100">
         <div>
-          <h2 class="text-base font-bold text-slate-800">Recent Bookings</h2>
+          <h2 class="text-base font-extrabold text-slate-800">Recent Bookings</h2>
           <p class="text-xs text-slate-400 mt-0.5">Latest transactions across all vehicles</p>
         </div>
-        <button
-          class="text-xs font-semibold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 px-3 py-1.5 rounded-lg hover:bg-emerald-50 transition-colors"
-        >
+        <a routerLink="/admin/bookings"
+          class="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 px-3 py-1.5 rounded-lg hover:bg-emerald-50 transition-colors">
           View All <span class="material-symbols-outlined" style="font-size: 13px">north_east</span>
-        </button>
+        </a>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full">
           <thead>
             <tr class="bg-slate-50/70">
               @for (h of tableHeaders; track h) {
-                <th
-                  class="text-left px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest"
-                >
+                <th class="text-left px-6 py-3 text-[10px] font-semibold text-slate-400 uppercase tracking-widest">
                   {{ h }}
                 </th>
               }
@@ -112,8 +169,7 @@
                   <div class="flex items-center gap-2.5">
                     <div
                       class="w-7 h-7 rounded-lg flex items-center justify-center text-white text-[10px] font-bold flex-shrink-0"
-                      style="background: #1e3326"
-                    >
+                      style="background: #1e3326">
                       {{ getBookingCustomer(b).charAt(0) }}
                     </div>
                     <span class="text-sm font-medium text-slate-700">{{ getBookingCustomer(b) }}</span>
@@ -125,11 +181,15 @@
                 <td class="px-6 py-4">
                   <span
                     class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold"
-                    [class]="statusStyles[b.status]"
-                  >
+                    [class]="statusStyles[b.status]">
                     {{ b.status | titlecase }}
                   </span>
                 </td>
+              </tr>
+            }
+            @if (recentBookings().length === 0) {
+              <tr>
+                <td colspan="6" class="px-6 py-12 text-center text-slate-400 text-sm font-medium">No bookings found</td>
               </tr>
             }
           </tbody>

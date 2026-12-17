@@ -1,0 +1,355 @@
+<div class="h-full flex flex-col p-8 bg-[#f8f9fa] font-['Inter',system-ui,sans-serif]">
+  <div class="space-y-6 animate-[fadeIn_0.3s_ease-out] w-full">
+    <!-- Top Navigation -->
+  <div class="flex items-center gap-3 mb-2">
+    <a routerLink="/admin/stores" class="w-10 h-10 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-center text-slate-500 hover:text-indigo-600 transition-colors shadow-sm">
+      <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+    </a>
+    <div>
+      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight leading-none">Store Profile</h1>
+      <p class="text-[13px] text-slate-500 font-medium mt-1">Reviewing details for {{ store()?.name || 'Store' }}</p>
+    </div>
+  </div>
+
+  <div *ngIf="loading()" class="py-20 flex flex-col items-center justify-center">
+    <div class="w-12 h-12 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+    <p class="text-slate-500 font-medium text-sm">Loading store information...</p>
+  </div>
+
+  <div *ngIf="error()" class="p-4 bg-red-50 text-red-600 rounded-xl border border-red-200 flex items-center gap-3 font-medium shadow-sm shadow-red-500/10">
+    <span class="material-symbols-outlined">error</span>
+    {{ error() }}
+  </div>
+
+  <div *ngIf="successMsg()" class="p-4 bg-emerald-50 text-emerald-700 rounded-xl border border-emerald-200 flex items-center gap-3 font-medium shadow-sm shadow-emerald-500/10 mb-6">
+    <span class="material-symbols-outlined">check_circle</span>
+    {{ successMsg() }}
+  </div>
+
+  <div *ngIf="!loading() && store()" class="space-y-6">
+    
+    <!-- Primary Store Card (Banner + Header + Actions) -->
+    <div class="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm">
+      <!-- Banner Image -->
+      <div class="h-64 sm:h-72 bg-gradient-to-r from-indigo-900 via-[#4f46e5] to-blue-600 relative overflow-hidden flex items-center justify-center">
+        <img *ngIf="store().coverImage" [src]="store().coverImage" class="w-full h-full object-cover absolute inset-0">
+        <!-- Decorative elements -->
+        <div *ngIf="!store().coverImage" class="absolute inset-0 opacity-20 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTU0LjYyNyAwTDYwIDUuMzczdjU0LjYyN0g1NC42MjdWMHoiIGZpbGw9IiNmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPjwvc3ZnPg==')]"></div>
+      </div>
+      
+      <div class="px-8 pb-8 relative">
+        <!-- Avatar / Logo -->
+        <div class="absolute -top-16 left-8">
+          <div class="w-32 h-32 bg-white rounded-[1.5rem] shadow-xl border-4 border-white flex items-center justify-center relative overflow-hidden group">
+            <img *ngIf="store().logo" [src]="store().logo" class="w-full h-full object-cover">
+            <div *ngIf="!store().logo" class="absolute inset-0 bg-indigo-50 flex items-center justify-center">
+              <span class="material-symbols-outlined text-[48px] text-indigo-600">storefront</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-20 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <!-- Main Info -->
+          <div class="flex-1">
+            <div class="flex items-center gap-3 mb-2">
+              <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">{{ store().name }}</h2>
+              <span class="px-3 py-1 rounded-full text-[11px] font-black tracking-widest uppercase border shadow-sm"
+                    [ngClass]="{
+                      'bg-amber-100 text-amber-800 border-amber-200': store().status === 'pending',
+                      'bg-emerald-100 text-emerald-800 border-emerald-200': store().status === 'approved',
+                      'bg-red-100 text-red-800 border-red-200': store().status === 'rejected' || store().status === 'suspended'
+                    }">
+                {{ store().status }}
+              </span>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-4 text-sm text-slate-500 font-medium">
+              <div class="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
+                <span class="material-symbols-outlined text-[16px] text-slate-400">alternate_email</span>
+                {{ store().slug }}
+              </div>
+              <div class="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
+                <span class="material-symbols-outlined text-[16px] text-slate-400">location_on</span>
+                {{ store().location?.city || 'No City' }}
+              </div>
+              <div class="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
+                <span class="material-symbols-outlined text-[16px] text-slate-400">calendar_month</span>
+                Joined {{ store().createdAt | date:'MMM yyyy' }}
+              </div>
+            </div>
+          </div>
+          
+          <!-- Actions -->
+          <div class="flex items-center gap-3 flex-shrink-0">
+            <a [href]="'/store/' + store().slug" target="_blank"
+              class="px-5 py-2.5 bg-white hover:bg-slate-50 text-slate-700 rounded-xl text-[14px] font-bold transition-all flex items-center gap-2 border border-slate-200 hover:border-slate-300 shadow-sm">
+              <span class="material-symbols-outlined text-[18px]">open_in_new</span>
+              View Live Page
+            </a>
+            
+            <button *ngIf="store().status === 'pending' || store().status === 'suspended'" (click)="approveStore()"
+              class="px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-[14px] font-bold transition-all flex items-center gap-2 shadow-md shadow-emerald-500/20">
+              <span class="material-symbols-outlined text-[18px]">check_circle</span>
+              Approve Store
+            </button>
+            
+            <button *ngIf="store().status === 'pending'" (click)="rejectStore()"
+              class="px-5 py-2.5 bg-white hover:bg-red-50 text-red-600 border border-slate-200 hover:border-red-200 rounded-xl text-[14px] font-bold transition-all flex items-center gap-2 shadow-sm">
+              <span class="material-symbols-outlined text-[18px]">cancel</span>
+              Reject
+            </button>
+            
+            <button *ngIf="store().status === 'approved'" (click)="suspendStore()"
+              class="px-6 py-2.5 bg-slate-900 hover:bg-black text-white rounded-xl text-[14px] font-bold transition-all flex items-center gap-2 shadow-md shadow-slate-900/20">
+              <span class="material-symbols-outlined text-[18px]">block</span>
+              Suspend Store
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Left Column: Information Cards (Span 4) -->
+      <div class="lg:col-span-4 space-y-6">
+        
+        <!-- Contact Information -->
+        <div class="bg-white rounded-[20px] p-6 border border-slate-200 shadow-sm relative overflow-hidden group">
+          <div class="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
+            <span class="material-symbols-outlined text-[120px] text-indigo-600 -mt-10 -mr-10">contact_mail</span>
+          </div>
+          <h3 class="text-[11px] font-extrabold text-slate-400 uppercase tracking-[0.2em] mb-5">Contact Details</h3>
+          
+          <div class="space-y-5 relative">
+            <div>
+              <p class="text-[12px] font-bold text-slate-500 mb-1">Description</p>
+              <p class="text-[14px] text-slate-800 leading-relaxed">{{ store().description || 'No description provided.' }}</p>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center flex-shrink-0">
+                <span class="material-symbols-outlined text-[18px] text-indigo-600">location_on</span>
+              </div>
+              <div>
+                <p class="text-[12px] font-bold text-slate-500 mb-0.5">Address</p>
+                <p class="text-[14px] text-slate-800 font-medium">{{ store().location?.address || 'N/A' }}</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center flex-shrink-0">
+                <span class="material-symbols-outlined text-[18px] text-indigo-600">call</span>
+              </div>
+              <div>
+                <p class="text-[12px] font-bold text-slate-500 mb-0.5">Phone Number</p>
+                <p class="text-[14px] text-slate-800 font-medium">{{ store().contactInfo?.phone || 'N/A' }}</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center flex-shrink-0">
+                <span class="material-symbols-outlined text-[18px] text-indigo-600">mail</span>
+              </div>
+              <div>
+                <p class="text-[12px] font-bold text-slate-500 mb-0.5">Email Address</p>
+                <p class="text-[14px] text-slate-800 font-medium break-all">{{ store().contactInfo?.email || 'N/A' }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Financial & Legal -->
+        <div class="bg-white rounded-[20px] p-6 border border-slate-200 shadow-sm relative overflow-hidden group">
+          <div class="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
+            <span class="material-symbols-outlined text-[120px] text-emerald-600 -mt-10 -mr-10">account_balance</span>
+          </div>
+          <h3 class="text-[11px] font-extrabold text-slate-400 uppercase tracking-[0.2em] mb-5">Legal & Financial</h3>
+          
+          <div class="space-y-5 relative">
+            <!-- Owner -->
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 flex items-center gap-4">
+              <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center flex-shrink-0">
+                <span class="material-symbols-outlined text-slate-500">person</span>
+              </div>
+              <div>
+                <p class="text-[12px] font-bold text-slate-500 mb-0.5">Store Owner</p>
+                <p class="text-[14px] font-bold text-slate-900">{{ store().ownerId?.name || 'N/A' }}</p>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-[12px] font-bold text-slate-500 mb-1.5">Business / Tax ID</p>
+              <div class="inline-flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-slate-700">
+                <span class="material-symbols-outlined text-[16px] text-slate-400">badge</span>
+                <span class="text-[13px] font-mono font-medium">{{ store().taxId || 'Not Provided' }}</span>
+              </div>
+            </div>
+
+            <div class="h-px bg-slate-100 w-full my-2"></div>
+
+            <div>
+              <p class="text-[12px] font-bold text-slate-500 mb-2">Banking Details</p>
+              <div class="bg-slate-900 text-white p-4 rounded-xl relative overflow-hidden shadow-md">
+                <div class="absolute -right-4 -bottom-4 opacity-10">
+                  <span class="material-symbols-outlined text-[80px]">payments</span>
+                </div>
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Bank Name</p>
+                <p class="text-[15px] font-bold mb-4">{{ store().bankDetails?.bankName || 'N/A' }}</p>
+                
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Account Name</p>
+                <p class="text-[14px] font-medium mb-3">{{ store().bankDetails?.accountName || 'N/A' }}</p>
+                
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Account Number</p>
+                <p class="text-[16px] font-mono tracking-wider">{{ store().bankDetails?.accountNumber || '**** **** ****' }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Fleet and Bookings (Span 8) -->
+      <div class="lg:col-span-8 space-y-6">
+        
+        <!-- Active Fleet -->
+        <div class="bg-white rounded-[20px] border border-slate-200 shadow-sm flex flex-col">
+          <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
+                <span class="material-symbols-outlined text-indigo-600">directions_car</span>
+              </div>
+              <div>
+                <h3 class="text-[16px] font-extrabold text-slate-900">Active Fleet</h3>
+                <p class="text-[13px] text-slate-500 font-medium">All vehicles listed by this store</p>
+              </div>
+            </div>
+            <div class="px-4 py-1.5 bg-slate-100 text-slate-700 font-bold rounded-full text-[13px]">
+              {{ vehicles().length }} Vehicles
+            </div>
+          </div>
+
+          <div class="p-6">
+            <div *ngIf="vehicles().length === 0" class="py-12 bg-slate-50 rounded-2xl border border-slate-100 border-dashed flex flex-col items-center justify-center text-center">
+              <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm border border-slate-100 mb-4">
+                <span class="material-symbols-outlined text-3xl text-slate-300">directions_car</span>
+              </div>
+              <h4 class="text-[15px] font-bold text-slate-700">No vehicles listed</h4>
+              <p class="text-[13px] text-slate-500 mt-1 max-w-xs">This store hasn't added any vehicles to their fleet yet.</p>
+            </div>
+
+            <div *ngIf="vehicles().length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div *ngFor="let vehicle of vehicles()" class="group flex gap-4 p-4 rounded-2xl border border-slate-100 bg-white hover:border-indigo-200 hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer">
+                <!-- Vehicle Image -->
+                <div class="w-28 h-24 bg-slate-100 rounded-xl overflow-hidden flex-shrink-0 relative border border-slate-200/50">
+                  <img *ngIf="vehicle.images?.length" [src]="vehicle.images[0]" [alt]="vehicle.name" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                  <div *ngIf="!vehicle.images?.length" class="absolute inset-0 flex items-center justify-center bg-slate-50">
+                    <span class="material-symbols-outlined text-slate-300 text-3xl">directions_car</span>
+                  </div>
+                  <!-- Status Badge over image -->
+                  <div class="absolute top-2 left-2 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider backdrop-blur-md shadow-sm border border-white/20"
+                       [ngClass]="vehicle.available ? 'bg-emerald-500/90 text-white' : 'bg-slate-900/90 text-white'">
+                    {{ vehicle.available ? 'Available' : 'Unavailable' }}
+                  </div>
+                </div>
+                
+                <!-- Vehicle Details -->
+                <div class="flex-1 py-1 flex flex-col justify-between min-w-0">
+                  <div>
+                    <h5 class="text-[14px] font-extrabold text-slate-900 truncate group-hover:text-indigo-600 transition-colors">{{ vehicle.name }}</h5>
+                    <p class="text-[12px] text-slate-500 font-medium truncate mt-0.5">{{ vehicle.brand }} {{ vehicle.model }} • {{ vehicle.year }}</p>
+                  </div>
+                  <div class="flex items-center justify-between mt-3">
+                    <div class="flex items-baseline gap-1">
+                      <span class="text-[16px] font-extrabold text-slate-900">${{ vehicle.pricing.day }}</span>
+                      <span class="text-[11px] text-slate-500 font-medium">/day</span>
+                    </div>
+                    <div class="flex items-center gap-1 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-100 text-[11px] font-bold text-amber-600">
+                      <span class="material-symbols-outlined text-[12px] leading-none">star</span>
+                      {{ vehicle.rating | number:'1.1-1' }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Bookings Table -->
+        <div class="bg-white rounded-[20px] border border-slate-200 shadow-sm flex flex-col">
+          <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
+                <span class="material-symbols-outlined text-emerald-600">receipt_long</span>
+              </div>
+              <div>
+                <h3 class="text-[16px] font-extrabold text-slate-900">Recent Bookings</h3>
+                <p class="text-[13px] text-slate-500 font-medium">Latest transactions for this store</p>
+              </div>
+            </div>
+            <div class="px-4 py-1.5 bg-slate-100 text-slate-700 font-bold rounded-full text-[13px]">
+              {{ bookings().length }} Bookings
+            </div>
+          </div>
+
+          <div *ngIf="bookings().length === 0" class="p-12 text-center">
+            <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center shadow-sm border border-slate-100 mx-auto mb-4">
+              <span class="material-symbols-outlined text-3xl text-slate-300">calendar_today</span>
+            </div>
+            <h4 class="text-[15px] font-bold text-slate-700">No bookings yet</h4>
+            <p class="text-[13px] text-slate-500 mt-1 max-w-xs mx-auto">This store has not received any bookings.</p>
+          </div>
+
+          <div *ngIf="bookings().length > 0" class="overflow-x-auto p-2">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200/50">
+                  <th class="py-4 px-5 text-[11px] font-extrabold text-slate-400 uppercase tracking-widest bg-slate-50/50 first:rounded-tl-xl">Customer</th>
+                  <th class="py-4 px-5 text-[11px] font-extrabold text-slate-400 uppercase tracking-widest bg-slate-50/50">Vehicle</th>
+                  <th class="py-4 px-5 text-[11px] font-extrabold text-slate-400 uppercase tracking-widest bg-slate-50/50">Date</th>
+                  <th class="py-4 px-5 text-[11px] font-extrabold text-slate-400 uppercase tracking-widest bg-slate-50/50">Status</th>
+                  <th class="py-4 px-5 text-[11px] font-extrabold text-slate-400 uppercase tracking-widest bg-slate-50/50 text-right last:rounded-tr-xl">Amount</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr *ngFor="let b of bookings()" class="hover:bg-slate-50/80 transition-colors group">
+                  <td class="py-4 px-5">
+                    <div class="flex items-center gap-3">
+                      <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs">
+                        {{ b.userId?.name?.charAt(0) || 'W' }}
+                      </div>
+                      <div>
+                        <p class="text-[13px] font-bold text-slate-800">{{ b.userId?.name || 'Walk-in' }}</p>
+                        <p class="text-[11px] text-slate-500 font-medium">{{ b.userId?.email || 'No email' }}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-4 px-5">
+                    <p class="text-[13px] font-semibold text-slate-700">{{ b.vehicleId?.name || 'Unknown Vehicle' }}</p>
+                  </td>
+                  <td class="py-4 px-5">
+                    <p class="text-[12px] font-medium text-slate-600">{{ b.createdAt | date:'mediumDate' }}</p>
+                  </td>
+                  <td class="py-4 px-5">
+                    <span class="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider border shadow-sm"
+                          [ngClass]="{
+                            'bg-amber-50 text-amber-700 border-amber-200': b.status === 'pending',
+                            'bg-blue-50 text-blue-700 border-blue-200': b.status === 'confirmed',
+                            'bg-emerald-50 text-emerald-700 border-emerald-200': b.status === 'active' || b.status === 'completed',
+                            'bg-red-50 text-red-700 border-red-200': b.status === 'cancelled'
+                          }">
+                      {{ b.status }}
+                    </span>
+                  </td>
+                  <td class="py-4 px-5 text-right">
+                    <p class="text-[14px] font-black text-slate-900">${{ b.totalPrice | number:'1.2-2' }}</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+</div>

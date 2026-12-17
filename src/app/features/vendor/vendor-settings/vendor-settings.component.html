@@ -1,0 +1,667 @@
+<div class="sets-page">
+  <div class="sets-shell">
+    <v-page-header [title]="'VENDOR.SETS.TITLE'" [description]="'VENDOR.SETS.SUBTITLE'">
+      <v-status-chip [status]="storeStatus()" />
+      @if (canViewStore() && store().slug) {
+        <a [routerLink]="['/store', store().slug]" target="_blank" rel="noopener" class="v-btn v-btn-secondary">
+          <span class="material-symbols-outlined" style="font-size: 18px" aria-hidden="true">open_in_new</span>
+          {{ 'VENDOR.SETS.VIEW_STORE' | translate }}
+        </a>
+      }
+    </v-page-header>
+
+    @if (loading()) {
+      <v-skeleton variant="card" />
+      <v-skeleton variant="table" />
+    } @else if (error() === 'VENDOR.SETS.LOAD_FAIL' && !store().name && !store().slug) {
+      <div class="v-card sets-load-error">
+        <span class="material-symbols-outlined" style="font-size: 32px; color: var(--v-danger-fg)" aria-hidden="true">error</span>
+        <h2>{{ 'VENDOR.SETS.LOAD_FAIL_TITLE' | translate }}</h2>
+        <p>{{ 'VENDOR.SETS.LOAD_FAIL_DESC' | translate }}</p>
+        <button type="button" class="v-btn v-btn-primary" (click)="loadStore()">{{ 'VENDOR.SETS.RETRY' | translate }}</button>
+      </div>
+    } @else {
+      <form (ngSubmit)="saveSettings()" novalidate>
+        <div class="sets-layout">
+          <!-- Section navigation -->
+          <aside class="sets-nav-card">
+            @if (saved()) {
+              <div class="sets-progress">
+                <div class="sets-progress-head">
+                  <p class="sets-progress-title">
+                    {{ 'VENDOR.SETS.COMPLETION' | translate: { percent: completion().percent } }}
+                  </p>
+                </div>
+                <div
+                  class="sets-progress-bar"
+                  role="progressbar"
+                  [attr.aria-valuenow]="completion().percent"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  [attr.aria-label]="'VENDOR.SETS.COMPLETION' | translate: { percent: completion().percent }"
+                >
+                  <span [style.width.%]="completion().percent"></span>
+                </div>
+                @if (completion().next; as next) {
+                  <a class="sets-progress-next" [routerLink]="['/vendor/settings', next.section]">
+                    <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                    <span>{{ 'VENDOR.SETS.NEXT_STEP' | translate: { action: (next.labelKey | translate) } }}</span>
+                  </a>
+                }
+              </div>
+            }
+
+            <p class="sets-nav-title">{{ 'VENDOR.SETS.NAV_TITLE' | translate }}</p>
+            <nav class="sets-nav-list" [attr.aria-label]="'VENDOR.SETS.NAV_TITLE' | translate">
+              @for (item of sections; track item.id) {
+                <a
+                  class="vs-tab"
+                  [routerLink]="['/vendor/settings', item.id]"
+                  [class.vs-tab-active]="activeSection() === item.id"
+                  [class.state-complete]="tabState(item.id) === 'complete'"
+                  [class.state-incomplete]="tabState(item.id) === 'incomplete'"
+                  [class.state-error]="tabState(item.id) === 'error'"
+                  [class.state-unsaved]="tabState(item.id) === 'unsaved'"
+                  [attr.aria-current]="activeSection() === item.id ? 'page' : null"
+                >
+                  <span class="vs-tab-icon"><span class="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span></span>
+                  <span class="min-w-0 text-left">
+                    <span class="vs-tab-name">{{ item.labelKey | translate }}</span>
+                    <span class="vs-tab-sub">{{ item.subKey | translate }}</span>
+                  </span>
+                  <span class="vs-tab-state" aria-hidden="true">
+                    @if (tabState(item.id) === 'complete') {
+                      <span class="material-symbols-outlined">check_circle</span>
+                    } @else {
+                      <span class="vs-tab-dot"></span>
+                    }
+                  </span>
+                  <span class="sr-only">{{ stateLabelKey(item.id) | translate }}</span>
+                </a>
+              }
+            </nav>
+          </aside>
+
+          <!-- Main panel -->
+          <section class="v-card sets-panel">
+            <div class="sets-panel-body">
+              @if (error()) {
+                <div class="sets-alert is-error" role="alert">
+                  <span class="material-symbols-outlined" aria-hidden="true">error</span>
+                  <span>{{ error() | translate }}</span>
+                </div>
+              }
+
+              @if (successMsg()) {
+                <div class="sets-alert is-success" role="status">
+                  <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                  <span>{{ successMsg() | translate }}</span>
+                </div>
+              }
+
+              @if (activeSection() === 'profile') {
+                <div>
+                  <div class="sets-section-head">
+                    <span class="sets-section-icon" aria-hidden="true"><span class="material-symbols-outlined">store</span></span>
+                    <div class="min-w-0">
+                      <h2>{{ 'VENDOR.SETS.PROFILE' | translate }}</h2>
+                      <p>{{ 'VENDOR.SETS.PROFILE_DESC' | translate }}</p>
+                    </div>
+                  </div>
+
+                  <div class="sets-body is-split">
+                    <div class="sets-form-col">
+                      <div>
+                        <label class="v-label" for="store-name">{{ 'VENDOR.SETS.STORE_NAME' | translate }}</label>
+                        <input
+                          id="store-name"
+                          name="name"
+                          type="text"
+                          [ngModel]="store().name"
+                          (ngModelChange)="patchField('name', $event)"
+                          class="v-input"
+                          [class.is-invalid]="issues().name || serverError('name')"
+                          autocomplete="organization"
+                          required
+                          minlength="3"
+                          maxlength="60"
+                          [attr.aria-invalid]="issues().name || serverError('name') ? 'true' : null"
+                          [attr.aria-describedby]="issues().name || serverError('name') ? 'store-name-error' : 'store-name-hint'"
+                          [placeholder]="'VENDOR.SETS.STORE_NAME_PH' | translate"
+                        >
+                        @if (issueMessageKey('name'); as message) {
+                          <p class="sets-error" id="store-name-error" role="alert">
+                            <span class="material-symbols-outlined" aria-hidden="true">error</span>
+                            {{ message | translate }}
+                          </p>
+                        } @else if (serverError('name'); as message) {
+                          <p class="sets-error" id="store-name-error" role="alert">
+                            <span class="material-symbols-outlined" aria-hidden="true">error</span>
+                            {{ message }}
+                          </p>
+                        } @else {
+                          <p class="v-hint" id="store-name-hint">{{ 'VENDOR.SETS.STORE_NAME_HINT' | translate }}</p>
+                        }
+                      </div>
+
+                      <div>
+                        <label class="v-label" for="store-url">{{ 'VENDOR.SETS.STORE_URL' | translate }}</label>
+                        <div class="sets-url-field">
+                          <span class="material-symbols-outlined sets-url-lock" aria-hidden="true">lock</span>
+                          <input
+                            id="store-url"
+                            type="text"
+                            class="v-input"
+                            [value]="storeUrl()"
+                            readonly
+                            [attr.title]="'VENDOR.SETS.STORE_URL_LOCK' | translate"
+                          >
+                          <button
+                            type="button"
+                            class="sets-url-copy"
+                            (click)="copyStoreUrl()"
+                            [attr.title]="(copied() ? 'VENDOR.SETS.COPIED' : 'VENDOR.SETS.COPY') | translate"
+                            [attr.aria-label]="(copied() ? 'VENDOR.SETS.COPIED' : 'VENDOR.SETS.COPY') | translate"
+                          >
+                            <span class="material-symbols-outlined" aria-hidden="true">{{ copied() ? 'check' : 'content_copy' }}</span>
+                          </button>
+                        </div>
+                        <p class="v-hint">{{ 'VENDOR.SETS.STORE_URL_HINT' | translate }}</p>
+                        <a class="sets-link" [href]="requestChangeUrl()">{{ 'VENDOR.SETS.REQUEST_CHANGE' | translate }}</a>
+                      </div>
+
+                      <div>
+                        <div class="sets-label-row">
+                          <label class="v-label" for="store-description">{{ 'VENDOR.SETS.STORE_DESC' | translate }}</label>
+                          <span
+                            class="sets-counter"
+                            [class.is-near]="descriptionLength() > descriptionMax - 60"
+                            aria-hidden="true"
+                          >{{ descriptionLength() }}/{{ descriptionMax }}</span>
+                        </div>
+                        <textarea
+                          id="store-description"
+                          name="description"
+                          [ngModel]="store().description"
+                          (ngModelChange)="patchField('description', $event)"
+                          rows="5"
+                          [attr.maxlength]="descriptionMax"
+                          class="v-input sets-textarea"
+                          [class.is-invalid]="issues().description || serverError('description')"
+                          [attr.aria-invalid]="issues().description || serverError('description') ? 'true' : null"
+                          [attr.aria-describedby]="issues().description ? 'store-desc-error' : 'store-desc-hint'"
+                          [placeholder]="'VENDOR.SETS.STORE_DESC_PH' | translate"
+                        ></textarea>
+                        @if (issueMessageKey('description'); as message) {
+                          <p class="sets-error" id="store-desc-error" role="alert">
+                            <span class="material-symbols-outlined" aria-hidden="true">error</span>
+                            {{ message | translate }}
+                          </p>
+                        } @else if (serverError('description'); as message) {
+                          <p class="sets-error" id="store-desc-error" role="alert">
+                            <span class="material-symbols-outlined" aria-hidden="true">error</span>
+                            {{ message }}
+                          </p>
+                        } @else if (descriptionLength() > 0 && descriptionLength() < descriptionMin) {
+                          <p class="sets-warn" role="status">
+                            <span class="material-symbols-outlined" aria-hidden="true">info</span>
+                            {{ 'VENDOR.SETS.DESC_MIN' | translate: { min: descriptionMin } }}
+                          </p>
+                        } @else {
+                          <p class="v-hint" id="store-desc-hint">{{ 'VENDOR.SETS.STORE_DESC_HINT' | translate }}</p>
+                        }
+                      </div>
+                    </div>
+
+                    <aside class="sets-aside">
+                      <p class="sets-aside-title">{{ 'VENDOR.SETS.LIVE_PREVIEW' | translate }}</p>
+                      <div class="store-preview">
+                        <div class="store-preview-cover">
+                          @if (store().coverImage) {
+                            <img [src]="store().coverImage" alt="" aria-hidden="true">
+                          } @else {
+                            <span class="material-symbols-outlined" aria-hidden="true">wallpaper</span>
+                          }
+                        </div>
+                        <div class="store-preview-body">
+                          <div class="store-preview-logo">
+                            @if (store().logo) {
+                              <img [src]="store().logo" alt="">
+                            } @else {
+                              <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+                            }
+                          </div>
+                          <p class="store-preview-name">
+                            {{ store().name || ('VENDOR.SETS.PREVIEW_EMPTY_NAME' | translate) }}
+                          </p>
+                          <p class="store-preview-desc">
+                            {{ store().description || ('VENDOR.SETS.PREVIEW_EMPTY_DESC' | translate) }}
+                          </p>
+                          @if (store().slug) {
+                            <p class="store-preview-url">/store/{{ store().slug }}</p>
+                          }
+                        </div>
+                      </div>
+                      <p class="v-hint">{{ 'VENDOR.SETS.PREVIEW_HINT' | translate }}</p>
+                    </aside>
+                  </div>
+                </div>
+              }
+
+              @if (activeSection() === 'visuals') {
+                <div>
+                  <div class="sets-section-head">
+                    <span class="sets-section-icon" aria-hidden="true"><span class="material-symbols-outlined">image</span></span>
+                    <div class="min-w-0">
+                      <h2>{{ 'VENDOR.SETS.VISUALS' | translate }}</h2>
+                      <p>{{ 'VENDOR.SETS.VISUALS_DESC' | translate }}</p>
+                    </div>
+                  </div>
+
+                  <div class="sets-body">
+                    <div class="sets-form-col">
+                      <div>
+                        <div class="visual-preview">
+                          @if (store().coverImage) {
+                            <img [src]="store().coverImage" [alt]="'VENDOR.SETS.VISUALS' | translate" class="visual-cover">
+                          } @else {
+                            <div class="visual-cover-empty">
+                              <span class="material-symbols-outlined" aria-hidden="true">wallpaper</span>
+                              <span>{{ 'VENDOR.SETS.NO_COVER' | translate }}</span>
+                            </div>
+                          }
+                          <span class="visual-badge">{{ 'VENDOR.SETS.LIVE_PREVIEW' | translate }}</span>
+                          <div class="visual-logo">
+                            @if (store().logo) {
+                              <img [src]="store().logo" alt="Store logo">
+                            } @else {
+                              <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+                            }
+                          </div>
+                        </div>
+                        <p class="v-hint">{{ 'VENDOR.SETS.PREVIEW_HINT' | translate }}</p>
+                      </div>
+
+                      <div class="sets-grid-2">
+                        <div>
+                          <label class="v-label" for="store-logo">{{ 'VENDOR.SETS.LOGO_URL' | translate }}</label>
+                          <input id="store-logo" name="logo" type="url" [ngModel]="store().logo"
+                            (ngModelChange)="patchField('logo', $event)" class="v-input"
+                            placeholder="https://example.com/my-logo.png">
+                          <p class="v-hint">{{ 'VENDOR.SETS.LOGO_HINT' | translate }}</p>
+                        </div>
+                        <div>
+                          <label class="v-label" for="store-cover">{{ 'VENDOR.SETS.COVER_URL' | translate }}</label>
+                          <input id="store-cover" name="coverImage" type="url" [ngModel]="store().coverImage"
+                            (ngModelChange)="patchField('coverImage', $event)" class="v-input"
+                            placeholder="https://example.com/my-banner.jpg">
+                          <p class="v-hint">{{ 'VENDOR.SETS.COVER_HINT' | translate }}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+
+              @if (activeSection() === 'contact') {
+                <div>
+                  <div class="sets-section-head">
+                    <span class="sets-section-icon" aria-hidden="true"><span class="material-symbols-outlined">contact_mail</span></span>
+                    <div class="min-w-0">
+                      <h2>{{ 'VENDOR.SETS.CONTACT' | translate }}</h2>
+                      <p>{{ 'VENDOR.SETS.CONTACT_DESC' | translate }}</p>
+                    </div>
+                  </div>
+
+                  <div class="sets-body is-split">
+                    <div class="sets-form-col">
+                    <section class="sets-group">
+                      <div class="sets-group-head">
+                        <h3 class="sets-group-title">{{ 'VENDOR.SETS.CONTACT_DETAILS' | translate }}</h3>
+                        <p class="sets-group-desc">{{ 'VENDOR.SETS.CONTACT_VISIBILITY' | translate }}</p>
+                      </div>
+                      <div class="sets-grid-2">
+                        <div>
+                          <label class="v-label" for="store-email">{{ 'VENDOR.SETS.EMAIL' | translate }}</label>
+                          <input
+                            id="store-email"
+                            name="email"
+                            type="email"
+                            [ngModel]="store().contactInfo.email"
+                            (ngModelChange)="patchContact('email', $event)"
+                            class="v-input"
+                            [class.is-invalid]="issues().email || serverError('contactInfo.email')"
+                            autocomplete="email"
+                            [attr.aria-invalid]="issues().email || serverError('contactInfo.email') ? 'true' : null"
+                            [attr.aria-describedby]="issues().email || serverError('contactInfo.email') ? 'store-email-error' : null"
+                            placeholder="contact@mystore.com"
+                          >
+                          @if (issueMessageKey('email'); as message) {
+                            <p class="sets-error" id="store-email-error" role="alert">
+                              <span class="material-symbols-outlined" aria-hidden="true">error</span>
+                              {{ message | translate }}
+                            </p>
+                          } @else if (serverError('contactInfo.email'); as message) {
+                            <p class="sets-error" id="store-email-error" role="alert">
+                              <span class="material-symbols-outlined" aria-hidden="true">error</span>
+                              {{ message }}
+                            </p>
+                          }
+                        </div>
+                        <div>
+                          <label class="v-label" for="store-phone">{{ 'VENDOR.SETS.PHONE' | translate }}</label>
+                          <input id="store-phone" name="phone" type="tel" [ngModel]="store().contactInfo.phone"
+                            (ngModelChange)="patchContact('phone', $event)" class="v-input" autocomplete="tel"
+                            placeholder="+855 12 345 678">
+                        </div>
+                      </div>
+
+                      <div>
+                        <label class="v-label" for="store-website">{{ 'VENDOR.SETS.WEBSITE' | translate }}</label>
+                        <input
+                          id="store-website"
+                          name="website"
+                          type="url"
+                          [ngModel]="store().contactInfo.website"
+                          (ngModelChange)="patchContact('website', $event)"
+                          class="v-input"
+                          [class.is-invalid]="issues().website || serverError('contactInfo.website')"
+                          autocomplete="url"
+                          [attr.aria-invalid]="issues().website || serverError('contactInfo.website') ? 'true' : null"
+                          [attr.aria-describedby]="issues().website || serverError('contactInfo.website') ? 'store-website-error' : 'store-website-hint'"
+                          [placeholder]="'VENDOR.SETS.WEBSITE_PH' | translate"
+                        >
+                        @if (issueMessageKey('website'); as message) {
+                          <p class="sets-error" id="store-website-error" role="alert">
+                            <span class="material-symbols-outlined" aria-hidden="true">error</span>
+                            {{ message | translate }}
+                          </p>
+                        } @else if (serverError('contactInfo.website'); as message) {
+                          <p class="sets-error" id="store-website-error" role="alert">
+                            <span class="material-symbols-outlined" aria-hidden="true">error</span>
+                            {{ message }}
+                          </p>
+                        } @else {
+                          <p class="v-hint" id="store-website-hint">{{ 'VENDOR.SETS.WEBSITE_HINT' | translate }}</p>
+                        }
+                      </div>
+                    </section>
+
+                    <section class="sets-group">
+                      <div class="sets-group-head">
+                        <h3 class="sets-group-title">{{ 'VENDOR.SETS.LOCATION' | translate }}</h3>
+                        <p class="sets-group-desc">{{ 'VENDOR.SETS.LOCATION_HINT' | translate }}</p>
+                      </div>
+
+                      <div>
+                        <label class="v-label" for="store-address">{{ 'VENDOR.SETS.ADDRESS' | translate }}</label>
+                        <input id="store-address" name="address" type="text" [ngModel]="store().location.address"
+                          (ngModelChange)="patchLocation('address', $event)" class="v-input" autocomplete="street-address"
+                          placeholder="123 Main St, Apt 4B">
+                      </div>
+
+                      <div class="sets-grid-2">
+                        <div>
+                          <label class="v-label" for="store-city">{{ 'VENDOR.SETS.CITY' | translate }}</label>
+                          <input id="store-city" name="city" type="text" [ngModel]="store().location.city"
+                            (ngModelChange)="patchLocation('city', $event)" class="v-input" autocomplete="address-level2"
+                            placeholder="Phnom Penh">
+                        </div>
+                        <div class="sets-map-check">
+                          @if (mapUrl(); as url) {
+                            <a class="sets-map-link" [href]="url" target="_blank" rel="noopener noreferrer">
+                              <span class="material-symbols-outlined" aria-hidden="true">map</span>
+                              <span>
+                                <span class="sets-map-title">{{ 'VENDOR.SETS.DIRECTIONS' | translate }}</span>
+                                <span class="sets-map-note">{{ 'VENDOR.SETS.DIRECTIONS_HINT' | translate }}</span>
+                              </span>
+                              <span class="material-symbols-outlined sets-map-arrow" aria-hidden="true">open_in_new</span>
+                            </a>
+                          } @else {
+                            <div class="sets-map-check is-empty">
+                              <span class="material-symbols-outlined" aria-hidden="true">location_off</span>
+                              <span>{{ 'VENDOR.SETS.DIRECTIONS_EMPTY' | translate }}</span>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    </section>
+                    </div>
+
+                    <aside class="sets-aside">
+                      <p class="sets-aside-title">{{ 'VENDOR.SETS.CUSTOMER_VIEW' | translate }}</p>
+                      <div class="contact-preview">
+                        <p class="contact-preview-name">{{ store().name || ('VENDOR.SETS.PREVIEW_EMPTY_NAME' | translate) }}</p>
+                        @if (hasContactDetails()) {
+                          @if (store().location.address || store().location.city) {
+                            <div class="contact-preview-row">
+                              <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+                              <span class="contact-preview-text">
+                                @if (store().location.address) { {{ store().location.address }} }
+                                @if (store().location.city) {
+                                  <span class="contact-preview-sub">{{ store().location.city }}</span>
+                                }
+                              </span>
+                            </div>
+                          }
+                          @if (store().contactInfo.phone) {
+                            <div class="contact-preview-row">
+                              <span class="material-symbols-outlined" aria-hidden="true">call</span>
+                              <span class="contact-preview-text">{{ store().contactInfo.phone }}</span>
+                            </div>
+                          }
+                          @if (store().contactInfo.email) {
+                            <div class="contact-preview-row">
+                              <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+                              <span class="contact-preview-text">{{ store().contactInfo.email }}</span>
+                            </div>
+                          }
+                          @if (websiteLabel(); as site) {
+                            <div class="contact-preview-row">
+                              <span class="material-symbols-outlined" aria-hidden="true">language</span>
+                              <span class="contact-preview-text">{{ site }}</span>
+                            </div>
+                          }
+                          @if (mapUrl()) {
+                            <a class="contact-preview-map" [href]="mapUrl()" target="_blank" rel="noopener noreferrer">
+                              <span class="material-symbols-outlined" aria-hidden="true">directions</span>
+                              {{ 'VENDOR.SETS.DIRECTIONS' | translate }}
+                            </a>
+                          }
+                        } @else {
+                          <p class="contact-preview-empty">{{ 'VENDOR.SETS.CONTACT_PREVIEW_EMPTY' | translate }}</p>
+                        }
+                      </div>
+                      <p class="v-hint">{{ 'VENDOR.SETS.CONTACT_VISIBILITY' | translate }}</p>
+                    </aside>
+                  </div>
+                </div>
+              }
+
+              @if (activeSection() === 'rules') {
+                <div>
+                  <div class="sets-section-head">
+                    <span class="sets-section-icon" aria-hidden="true"><span class="material-symbols-outlined">policy</span></span>
+                    <div class="min-w-0">
+                      <h2>{{ 'VENDOR.SETS.RULES' | translate }}</h2>
+                      <p>{{ 'VENDOR.SETS.RULES_DESC' | translate }}</p>
+                    </div>
+                  </div>
+
+                  <div class="sets-body">
+                    <div class="sets-form-col">
+                      <div>
+                        <span class="v-label" id="policy-label">{{ 'VENDOR.SETS.POLICY' | translate }}</span>
+                        <div class="policy-grid" role="radiogroup" [attr.aria-labelledby]="'policy-label'">
+                          @for (policy of policies; track policy.id) {
+                            <button type="button" role="radio" [attr.aria-checked]="store().cancellationPolicy === policy.id"
+                              class="policy-card" [class.is-active]="store().cancellationPolicy === policy.id"
+                              (click)="setCancellationPolicy(policy.id)">
+                              <span class="policy-top">
+                                <span class="policy-name">{{ ('VENDOR.SETS.POLICY_' + policy.id.toUpperCase()) | translate }}</span>
+                                <span class="policy-radio" aria-hidden="true"></span>
+                              </span>
+                              <span class="policy-note">{{ policy.noteKey | translate }}</span>
+                            </button>
+                          }
+                        </div>
+                        <p class="v-hint">{{ 'VENDOR.SETS.POLICY_HINT' | translate }}</p>
+                      </div>
+
+                      <div class="sets-grid-2">
+                        <div>
+                          <label class="v-label" for="response-window">{{ 'VENDOR.SETS.RESPONSE_WINDOW' | translate }}</label>
+                          <div class="sets-input-unit">
+                            <input id="response-window" name="responseWindowHours" type="number" min="1" max="72"
+                              [ngModel]="store().responseWindowHours"
+                              (ngModelChange)="patchField('responseWindowHours', $event)" class="v-input">
+                            <span>{{ 'VENDOR.SETS.UNIT_HOURS' | translate }}</span>
+                          </div>
+                          <p class="v-hint">{{ 'VENDOR.SETS.RESPONSE_HINT' | translate }}</p>
+                        </div>
+                        <div>
+                          <label class="v-label" for="payment-window">{{ 'VENDOR.SETS.PAYMENT_WINDOW' | translate }}</label>
+                          <div class="sets-input-unit">
+                            <input id="payment-window" name="paymentWindowHours" type="number" min="1" max="48"
+                              [ngModel]="store().paymentWindowHours"
+                              (ngModelChange)="patchField('paymentWindowHours', $event)" class="v-input">
+                            <span>{{ 'VENDOR.SETS.UNIT_HOURS' | translate }}</span>
+                          </div>
+                          <p class="v-hint">{{ 'VENDOR.SETS.PAYMENT_HINT' | translate }}</p>
+                        </div>
+                      </div>
+
+                      <div class="sets-info-box">
+                        <span class="material-symbols-outlined" aria-hidden="true">percent</span>
+                        <p>{{ 'VENDOR.SETS.COMMISSION' | translate: { rate: store().commissionRate ?? 10 } }}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+
+              @if (activeSection() === 'bank') {
+                <div>
+                  <div class="sets-section-head">
+                    <span class="sets-section-icon" aria-hidden="true"><span class="material-symbols-outlined">account_balance</span></span>
+                    <div class="min-w-0">
+                      <h2>{{ 'VENDOR.SETS.BANK' | translate }}</h2>
+                      <p>{{ 'VENDOR.SETS.BANK_DESC' | translate }}</p>
+                    </div>
+                  </div>
+
+                  <div class="sets-body">
+                    <div class="sets-form-col">
+                      <div class="stripe-card">
+                        <div class="stripe-head">
+                          <span class="stripe-icon" aria-hidden="true"><span class="material-symbols-outlined">account_balance</span></span>
+                          <div class="min-w-0 flex-1">
+                            <h3>{{ 'VENDOR.SETS.STRIPE_TITLE' | translate }}</h3>
+                            <p>{{ 'VENDOR.SETS.STRIPE_DESC' | translate }}</p>
+                          </div>
+                        </div>
+
+                        <div class="stripe-foot">
+                          <p class="stripe-status" [class.is-active]="store().stripeChargesEnabled">
+                            <span class="material-symbols-outlined" aria-hidden="true">
+                              {{ store().stripeChargesEnabled ? 'check_circle' : 'pending_actions' }}
+                            </span>
+                            {{ (store().stripeChargesEnabled ? 'VENDOR.SETS.STRIPE_ACTIVE' : 'VENDOR.SETS.STRIPE_PENDING') | translate }}
+                          </p>
+                          <button type="button" class="v-btn v-btn-primary stripe-btn" (click)="startStripeOnboarding()" [disabled]="onboardingLoading()">
+                            <span class="material-symbols-outlined" [class.animate-spin]="onboardingLoading()" style="font-size: 18px" aria-hidden="true">
+                              {{ onboardingLoading() ? 'sync' : 'open_in_new' }}
+                            </span>
+                            {{ (store().stripeAccountId ? 'VENDOR.SETS.STRIPE_UPDATE' : 'VENDOR.SETS.STRIPE_LINK') | translate }}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <!-- Save bar -->
+            <div class="sets-savebar">
+              <p class="sets-save-state" aria-live="polite">
+                @if (saving()) {
+                  <span class="material-symbols-outlined animate-spin sets-save-spinner" aria-hidden="true">sync</span>
+                  <span>{{ 'VENDOR.SETS.SAVING' | translate }}</span>
+                } @else if (dirty()) {
+                  <span class="sets-save-dot is-unsaved" aria-hidden="true"></span>
+                  <span>{{ 'VENDOR.SETS.UNSAVED' | translate }}</span>
+                } @else {
+                  <span class="sets-save-dot" aria-hidden="true"></span>
+                  <span>
+                    {{ 'VENDOR.SETS.ALL_SAVED' | translate }}
+                    @if (lastSavedAt()) {
+                      · {{ 'VENDOR.SETS.LAST_SAVED' | translate: { time: (lastSavedAt() | date: 'shortTime') } }}
+                    }
+                  </span>
+                }
+              </p>
+              <div class="sets-save-actions">
+                @if (dirty() && !saving()) {
+                  <button type="button" class="v-btn v-btn-secondary" (click)="discardChanges()">
+                    {{ 'VENDOR.SETS.DISCARD' | translate }}
+                  </button>
+                }
+                <button
+                  type="submit"
+                  class="v-btn v-btn-primary sets-save-btn"
+                  [disabled]="saveDisabled()"
+                  [attr.title]="saveDisabledReason() ? (saveDisabledReason() | translate) : null"
+                >
+                  <span class="material-symbols-outlined" [class.animate-spin]="saving()" style="font-size: 19px" aria-hidden="true">
+                    {{ saving() ? 'sync' : 'save' }}
+                  </span>
+                  {{ (saving() ? 'VENDOR.SETS.SAVING' : 'VENDOR.SETS.SAVE') | translate }}
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </form>
+    }
+  </div>
+
+  @if (leaveDialog()) {
+    <div class="sets-modal" role="presentation" (click)="cancelLeave()">
+      <div class="sets-modal-card" role="dialog" aria-modal="true" aria-labelledby="leave-title" (click)="$event.stopPropagation()">
+        <span class="sets-modal-icon is-warn" aria-hidden="true"><span class="material-symbols-outlined">edit_note</span></span>
+        <h2 id="leave-title">{{ 'VENDOR.SETS.LEAVE_TITLE' | translate }}</h2>
+        <p>{{ 'VENDOR.SETS.LEAVE_DESC' | translate }}</p>
+        <div class="sets-modal-actions">
+          <button type="button" class="v-btn v-btn-secondary" id="leave-stay" (click)="cancelLeave()">
+            {{ 'VENDOR.SETS.STAY' | translate }}
+          </button>
+          <button type="button" class="v-btn v-btn-danger" (click)="confirmLeave()">
+            {{ 'VENDOR.SETS.LEAVE_CONFIRM' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (conflictDialog()) {
+    <div class="sets-modal" role="presentation" (click)="closeConflict()">
+      <div class="sets-modal-card" role="dialog" aria-modal="true" aria-labelledby="conflict-title" (click)="$event.stopPropagation()">
+        <span class="sets-modal-icon is-error" aria-hidden="true"><span class="material-symbols-outlined">sync_problem</span></span>
+        <h2 id="conflict-title">{{ 'VENDOR.SETS.CONFLICT_TITLE' | translate }}</h2>
+        <p>{{ 'VENDOR.SETS.CONFLICT_DESC' | translate }}</p>
+        <div class="sets-modal-actions">
+          <button type="button" class="v-btn v-btn-secondary" (click)="closeConflict()">
+            {{ 'VENDOR.SETS.CANCEL' | translate }}
+          </button>
+          <button type="button" class="v-btn v-btn-secondary" (click)="reloadLatest()">
+            {{ 'VENDOR.SETS.RELOAD' | translate }}
+          </button>
+          <button type="button" class="v-btn v-btn-primary" (click)="overwriteWithMine()">
+            {{ 'VENDOR.SETS.OVERWRITE' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

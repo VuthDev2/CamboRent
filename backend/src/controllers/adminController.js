@@ -5,6 +5,7 @@ const Booking = require('../models/Booking');
 const Payment = require('../models/Payment');
 const Vehicle = require('../models/Vehicle');
 const User = require('../models/User');
+const storeService = require('../services/storeService');
 
 // GET /api/admin/activity-log
 const getActivityLog = async (req, res, next) => {
@@ -249,6 +250,117 @@ const clearCache = async (req, res, next) => {
   }
 };
 
+// ─── Store Management ─────────────────────────────────────────────────────
+
+// GET /api/admin/stores
+const listStores = async (req, res, next) => {
+  try {
+    const { status, page, limit } = req.query;
+    const result = await storeService.listStores({
+      status,
+      page: parseInt(page) || 1,
+      limit: parseInt(limit) || 20,
+    });
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+};
+
+// GET /api/admin/stores/:id
+const getStore = async (req, res, next) => {
+  try {
+    const store = await storeService.getStoreById(req.params.id);
+    
+    // Also fetch vehicles and recent bookings for this store
+    const vehicles = await Vehicle.find({ storeId: store._id }).sort({ createdAt: -1 }).lean();
+    const Booking = require('../models/Booking');
+    const bookings = await Booking.find({ storeId: store._id })
+      .populate('userId', 'name email')
+      .populate('vehicleId', 'name brand model')
+      .sort({ createdAt: -1 })
+      .limit(20)
+      .lean();
+      
+    res.json({ store, vehicles, bookings });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// PUT /api/admin/stores/:id/approve
+const approveStore = async (req, res, next) => {
+  try {
+    const store = await storeService.approveStore(req.params.id);
+    await ActivityLog.create({
+      adminId: req.user._id,
+      adminName: req.user.name,
+      action: 'approved',
+      resource: 'store',
+      details: `Store "${store.name}" approved`,
+      ip: req.ip,
+    });
+    res.json({ message: `Store "${store.name}" has been approved.`, store });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// PUT /api/admin/stores/:id/reject
+const rejectStore = async (req, res, next) => {
+  try {
+    const { reason } = req.body;
+    const { store } = await storeService.rejectStore(req.params.id, reason);
+    await ActivityLog.create({
+      adminId: req.user._id,
+      adminName: req.user.name,
+      action: 'rejected',
+      resource: 'store',
+      details: `Store "${store.name}" rejected${reason ? `: ${reason}` : ''}`,
+      ip: req.ip,
+    });
+    res.json({ message: `Store "${store.name}" has been rejected.`, store });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// PUT /api/admin/stores/:id/suspend
+const suspendStore = async (req, res, next) => {
+  try {
+    const store = await storeService.suspendStore(req.params.id);
+    await ActivityLog.create({
+      adminId: req.user._id,
+      adminName: req.user.name,
+      action: 'suspended',
+      resource: 'store',
+      details: `Store "${store.name}" suspended`,
+      ip: req.ip,
+    });
+    res.json({ message: `Store "${store.name}" has been suspended.`, store });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// PUT /api/admin/stores/:id
+const updateStore = async (req, res, next) => {
+  try {
+    const store = await storeService.adminUpdateStore(req.params.id, req.body);
+    await ActivityLog.create({
+      adminId: req.user._id,
+      adminName: req.user.name,
+      action: 'updated',
+      resource: 'store',
+      details: `Store "${store.name}" updated by admin`,
+      ip: req.ip,
+    });
+    res.json({ message: 'Store updated.', store });
+  } catch (err) {
+    next(err);
+  }
+};
+
 function formatTimeAgo(date) {
   const diff = Date.now() - new Date(date).getTime();
   const mins = Math.floor(diff / 60000);
@@ -269,4 +381,11 @@ module.exports = {
   getPaymentMethods,
   exportData,
   clearCache,
+  // Store management
+  listStores,
+  getStore,
+  approveStore,
+  rejectStore,
+  suspendStore,
+  updateStore,
 };

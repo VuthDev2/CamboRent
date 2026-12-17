@@ -2,34 +2,136 @@
   display: block;
 }
 
-/* ===== Matcha sidebar ===== */
+/* ===== Matcha Admin Sidebar ===== */
 .admin-sidebar {
   background: #0B3D20;
   width: 256px;
 }
 
-/* Larger icons and text as requested */
+/* Icon & Label Typography */
 .admin-sidebar .material-symbols-outlined {
-  font-size: 26px !important;
+  font-size: 24px !important;
 }
 .admin-sidebar .sb-label {
-  font-size: 16px !important;
+  font-size: 15px !important;
   font-weight: 600;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.25px;
 }
 
-/* Desktop: a slim icon rail that expands to full width on hover. */
+/* Nav links: inactive is muted, active is bright white */
+.sb-nav-link {
+  color: rgba(255, 255, 255, 0.72) !important;
+  padding: 10px 14px;
+}
+.sb-nav-link .material-symbols-outlined {
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+
+.sb-nav-link:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+}
+.sb-nav-link:hover .material-symbols-outlined {
+  color: #ffffff !important;
+}
+
+/* Active Nav Item */
+.sb-nav-link.active,
+a.active {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.sb-nav-link.active .material-symbols-outlined,
+a.active .material-symbols-outlined {
+  color: #ffffff !important;
+}
+
+/* Refined Active Indicator */
+.sb-active-indicator {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3.5px;
+  border-radius: 0 4px 4px 0;
+  background: #a3e635;
+  box-shadow: 0 0 12px rgba(163, 230, 53, 0.65);
+}
+
+/* Section Headers */
+.sb-section-header {
+  padding: 8px 14px 2px;
+}
+.sb-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.85px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+  display: block;
+  transition: opacity 0.2s ease, max-height 0.25s ease;
+}
+.sb-section-divider {
+  display: none;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 6px 12px;
+}
+
+/* Operational Badges */
+.sb-badge {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.sb-badge.badge-warning {
+  background: rgba(245, 158, 11, 0.24);
+  color: #fde047;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+.sb-badge.badge-info {
+  background: rgba(163, 230, 53, 0.22);
+  color: #d9f99d;
+  border: 1px solid rgba(163, 230, 53, 0.45);
+}
+.sb-badge.badge-danger {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+}
+
+/* Collapsed dot on icons */
+.sb-collapsed-dot {
+  display: none;
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  border: 1.5px solid #0B3D20;
+}
+.sb-collapsed-dot.badge-warning {
+  background: #f59e0b;
+}
+.sb-collapsed-dot.badge-info {
+  background: #a3e635;
+}
+.sb-collapsed-dot.badge-danger {
+  background: #ef4444;
+}
+
+/* Desktop: slim icon rail that expands to full width on hover */
 @media (min-width: 768px) {
   .admin-sidebar {
     width: 80px;
     overflow-x: hidden;
-    transition: width 0.25s ease;
+    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   }
   .admin-sidebar:hover {
     width: 256px;
   }
-  /* Labels collapse to zero width while collapsed (so they don't overflow the
-     rail or push icons off-centre) and expand back in on hover. */
   .admin-sidebar .sb-label {
     opacity: 0;
     max-width: 0;
@@ -43,24 +145,44 @@
     max-width: 200px;
     pointer-events: auto;
   }
-  /* Centre icons in the collapsed rail; left-align them when expanded. */
   .admin-sidebar .sb-row {
     justify-content: center;
   }
   .admin-sidebar:hover .sb-row {
     justify-content: flex-start;
   }
+
+  /* Transition section headers into clean dividers when collapsed */
+  .admin-sidebar:not(:hover) .sb-section-title {
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+  }
+  .admin-sidebar:not(:hover) .sb-section-header {
+    padding: 2px 0;
+  }
+  .admin-sidebar:not(:hover) .sb-section-divider {
+    display: block;
+  }
+  .admin-sidebar:hover .sb-section-divider {
+    display: none;
+  }
+
+  /* Dot on icon when rail is collapsed */
+  .admin-sidebar:not(:hover) .sb-collapsed-dot {
+    display: block;
+  }
+
+  /* Health card collapses cleanly */
+  .admin-sidebar:not(:hover) .sb-health-card {
+    background: transparent !important;
+    border: none !important;
+    padding: 6px 0;
+  }
 }
 
-/* Active nav item — keep the icon/text readable on the matcha background. */
-a.active,
-a.active .material-symbols-outlined {
-  color: #ffffff !important;
-}
-
-/* When the sidebar expands on hover, push the page content to the right instead
-   of letting the (fixed) sidebar overlay it. The base offset is `pl-20` (80px);
-   on hover it grows to the full 256px rail width. */
 .admin-main {
   transition: padding-left 0.25s ease;
 }
@@ -70,9 +192,6 @@ a.active .material-symbols-outlined {
   }
 }
 
-/* ============================================================
-   MOBILE OVERRIDES
-   ============================================================ */
 @media (max-width: 768px) {
   .admin-sidebar {
     height: 100vh;
@@ -84,9 +203,23 @@ a.active .material-symbols-outlined {
     -webkit-overflow-scrolling: touch;
   }
 
-  /* On mobile, let the whole sidebar scroll naturally */
   .admin-sidebar nav {
     flex: 1 0 auto;
     overflow-y: visible !important;
   }
+}
+
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.32);
 }

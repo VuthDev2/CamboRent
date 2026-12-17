@@ -145,6 +145,206 @@
             </div>
           </div>
         }
+
+        <!-- ====================== REVIEWS & RATINGS SECTION ====================== -->
+        <div class="reviews-section-card">
+          <div class="reviews-header">
+            <h2 class="section-heading">
+              <span class="material-symbols-outlined">reviews</span>
+              Customer Reviews
+            </h2>
+            @if (auth.isAuthenticated()) {
+              <button type="button" class="btn-write-review" (click)="showReviewForm.set(!showReviewForm())">
+                <span class="material-symbols-outlined">edit</span>
+                {{ showReviewForm() ? 'Cancel' : 'Write a Review' }}
+              </button>
+            }
+          </div>
+
+          <!-- Review Summary -->
+          @if (reviews().length > 0) {
+            <div class="review-summary">
+              <div class="review-summary-left">
+                <div class="review-big-score">{{ averageRating() }}</div>
+                <div class="review-stars-row">
+                  @for (filled of getStarsArray(Math.round(averageRating())); track $index) {
+                    <span class="material-symbols-outlined star-icon" [class.filled]="filled">star</span>
+                  }
+                </div>
+                <div class="review-count-label">{{ reviews().length }} {{ reviews().length === 1 ? 'review' : 'reviews' }}</div>
+              </div>
+              <div class="review-summary-right">
+                @for (count of ratingDistribution().slice().reverse(); track $index) {
+                  <div class="rating-bar-row">
+                    <span class="rating-bar-label">{{ 5 - $index }}</span>
+                    <span class="material-symbols-outlined star-icon filled star-sm">star</span>
+                    <div class="rating-bar-track">
+                      <div class="rating-bar-fill" [style.width.%]="reviews().length > 0 ? (count / reviews().length * 100) : 0"></div>
+                    </div>
+                    <span class="rating-bar-count">{{ count }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Success Message -->
+          @if (reviewSuccess()) {
+            <div class="review-success-alert">
+              <span class="material-symbols-outlined">check_circle</span>
+              <span>{{ reviewSuccess() }}</span>
+            </div>
+          }
+
+          <!-- Write a Review Form -->
+          @if (showReviewForm()) {
+            <div class="review-form-card">
+              <h3 class="review-form-title">Share your experience</h3>
+
+              <!-- Star Rating Picker -->
+              <div class="star-picker">
+                <span class="star-picker-label">Your rating</span>
+                <div class="star-picker-stars">
+                  @for (i of [1, 2, 3, 4, 5]; track i) {
+                    <button type="button" class="star-pick-btn"
+                      (click)="setNewRating(i)"
+                      (mouseenter)="hoverRating.set(i)"
+                      (mouseleave)="hoverRating.set(0)">
+                      <span class="material-symbols-outlined star-icon"
+                        [class.filled]="i <= (hoverRating() || newRating())"
+                        [class.hover-glow]="i <= hoverRating()">star</span>
+                    </button>
+                  }
+                </div>
+                @if (newRating() > 0) {
+                  <span class="star-pick-text">
+                    {{ newRating() === 5 ? 'Excellent!' : newRating() === 4 ? 'Very Good' : newRating() === 3 ? 'Good' : newRating() === 2 ? 'Fair' : 'Poor' }}
+                  </span>
+                }
+              </div>
+
+              <!-- Booking ID Input -->
+              <div class="review-input-group">
+                <label class="input-label" for="reviewBookingId">Booking ID</label>
+                <input #bookingIdInput id="reviewBookingId" type="text" class="review-text-input" placeholder="Enter your booking ID" />
+              </div>
+
+              <!-- Comment -->
+              <div class="review-input-group">
+                <label class="input-label" for="reviewComment">Your review (optional)</label>
+                <textarea id="reviewComment" class="review-textarea" rows="3" placeholder="Tell others about your rental experience..." [ngModel]="newComment()" (ngModelChange)="newComment.set($event)"></textarea>
+              </div>
+
+              <!-- Error -->
+              @if (reviewError()) {
+                <div class="error-alert">
+                  <span class="material-symbols-outlined">error</span>
+                  <span>{{ reviewError() }}</span>
+                </div>
+              }
+
+              <!-- Submit Button -->
+              <button type="button" class="btn-submit-review" [disabled]="reviewSubmitting()" (click)="submitReview(bookingIdInput)">
+                @if (reviewSubmitting()) {
+                  <span class="material-symbols-outlined animate-spin">progress_activity</span>
+                  Submitting...
+                } @else {
+                  <span class="material-symbols-outlined">send</span>
+                  Submit Review
+                }
+              </button>
+            </div>
+          }
+
+          <!-- Review Cards List -->
+          @if (reviewsLoading()) {
+            <div class="review-skeletons">
+              @for (i of [1, 2, 3]; track i) {
+                <div class="review-skeleton-card">
+                  <div class="skeleton-box" style="width: 40px; height: 40px; border-radius: 50%;"></div>
+                  <div style="flex: 1;">
+                    <div class="skeleton-line" style="height: 14px; width: 40%; margin-bottom: 8px;"></div>
+                    <div class="skeleton-line" style="height: 12px; width: 30%; margin-bottom: 12px;"></div>
+                    <div class="skeleton-line" style="height: 12px; width: 100%;"></div>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else if (reviews().length === 0 && !showReviewForm()) {
+            <div class="review-empty-state">
+              <div class="review-empty-icon">
+                <span class="material-symbols-outlined">rate_review</span>
+              </div>
+              <h3 class="review-empty-title">No reviews yet</h3>
+              <p class="review-empty-desc">Be the first to share your experience with this vehicle.</p>
+            </div>
+          } @else {
+            <div class="reviews-list">
+              @for (review of paginatedReviews(); track review._id) {
+                <div class="review-card">
+                  <div class="review-card-header">
+                    <div class="review-avatar">{{ getReviewerAvatar(review) }}</div>
+                    <div class="review-meta">
+                      <div class="review-author">{{ getReviewerName(review) }}</div>
+                      <div class="review-date">{{ getTimeAgo(review.createdAt) }}</div>
+                    </div>
+                    <div class="review-rating-badge">
+                      @for (filled of getStarsArray(review.rating); track $index) {
+                        <span class="material-symbols-outlined star-icon star-sm" [class.filled]="filled">star</span>
+                      }
+                    </div>
+                  </div>
+                  @if (review.comment) {
+                    <p class="review-comment">{{ review.comment }}</p>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Pagination -->
+            @if (totalReviewPages() > 1) {
+              <div class="review-pagination">
+                <button type="button" class="review-page-btn" [disabled]="reviewPage() === 1" (click)="setReviewPage(reviewPage() - 1)">
+                  <span class="material-symbols-outlined">chevron_left</span>
+                </button>
+                @for (p of getReviewPagesArray(); track p) {
+                  <button type="button" class="review-page-btn" [class.active]="p === reviewPage()" (click)="setReviewPage(p)">
+                    {{ p }}
+                  </button>
+                }
+                <button type="button" class="review-page-btn" [disabled]="reviewPage() === totalReviewPages()" (click)="setReviewPage(reviewPage() + 1)">
+                  <span class="material-symbols-outlined">chevron_right</span>
+                </button>
+              </div>
+            }
+          }
+        </div>
+
+        <!-- ====================== INTERACTIVE MAP SECTION ====================== -->
+        <div class="info-section-card mt-6">
+          <h2 class="section-heading">
+            <span class="material-symbols-outlined">map</span>
+            Pickup Location
+          </h2>
+          <p class="desc-text mb-4">View the precise pickup and drop-off point for this vehicle in Phnom Penh.</p>
+          <div class="w-full h-[300px] rounded-xl overflow-hidden border border-slate-200">
+            <!-- OpenStreetMap iframe (No API Key Required) -->
+            <iframe 
+              width="100%" 
+              height="100%" 
+              frameborder="0" 
+              scrolling="no" 
+              marginheight="0" 
+              marginwidth="0" 
+              src="https://www.openstreetmap.org/export/embed.html?bbox=104.90%2C11.54%2C104.94%2C11.58&amp;layer=mapnik&amp;marker=11.562%2C104.92" 
+              style="border: 0;">
+            </iframe>
+          </div>
+          <div class="mt-3 flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-700">Central Base, Phnom Penh</span>
+            <a href="https://www.openstreetmap.org/?mlat=11.562&mlon=104.92#map=15/11.562/104.92" target="_blank" class="text-xs font-bold text-blue-600 hover:text-blue-700">View Larger Map</a>
+          </div>
+        </div>
       </div>
 
       <!-- ====================== RIGHT COLUMN: INFO & BOOKING WIDGET ====================== -->
@@ -172,12 +372,40 @@
             }
           </div>
 
-          <!-- Price Highlight Box -->
+          @if (vehicle()!.storeId && vehicle()!.storeId.name) {
+            <div style="margin: 16px 0; padding: 12px 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+              <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                <div style="width: 38px; height: 38px; border-radius: 10px; background: #ffffff; border: 1px solid #dcfce7; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                  @if (vehicle()!.storeId.logo) {
+                    <img [src]="vehicle()!.storeId.logo" [alt]="vehicle()!.storeId.name" style="width: 100%; height: 100%; object-fit: cover;" />
+                  } @else {
+                    <span class="material-symbols-outlined" style="color: #15803d; font-size: 20px;">storefront</span>
+                  }
+                </div>
+                <div style="min-width: 0;">
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    <span style="font-size: 13px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ vehicle()!.storeId.name }}</span>
+                    <span style="font-size: 10px; font-weight: 700; color: #15803d; background: #dcfce7; padding: 2px 6px; border-radius: 9999px;">Verified Partner</span>
+                  </div>
+                  <p style="font-size: 11px; color: #64748b; margin: 2px 0 0;">Official Cambo Rent Host Fleet</p>
+                </div>
+              </div>
+              <a [routerLink]="['/store', vehicle()!.storeId.slug]" style="font-size: 12px; font-weight: 700; color: #166534; background: #ffffff; padding: 6px 12px; border-radius: 10px; border: 1px solid #bbf7d0; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.04);">
+                Storefront
+                <span class="material-symbols-outlined" style="font-size: 14px;">arrow_forward</span>
+              </a>
+            </div>
+          }
+
+          <!-- Price Highlight Box (Dual Currency USD & KHR) -->
           <div class="price-showcase">
             <div>
               <div class="price-main">
                 ${{ vehicle()!.pricing?.day ?? 0 }}
                 <span class="price-period">/ {{ 'VEHICLE_DETAILS.DAY' | translate }}</span>
+              </div>
+              <div style="font-size: 0.85rem; font-weight: 700; color: #16a34a; margin-top: 2px;">
+                ≈ {{ toKhr(vehicle()!.pricing?.day ?? 0) }}
               </div>
             </div>
 
@@ -192,6 +420,15 @@
                   <span>${{ vehicle()!.pricing?.week }}</span>/{{ 'VEHICLE_DETAILS.WK' | translate }}
                 </div>
               }
+            </div>
+          </div>
+
+          <!-- Anti-Theft GPS Security Badge -->
+          <div style="margin: 12px 0 16px; padding: 10px 14px; background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.2); border-radius: 12px; display: flex; align-items: center; gap: 10px;">
+            <span class="material-symbols-outlined" style="color: #2563eb; font-size: 22px;">shield_with_heart</span>
+            <div>
+              <div style="font-size: 12px; font-weight: 800; color: #1d4ed8; text-transform: uppercase; letter-spacing: 0.5px;">GPS Anti-Theft Monitored (24/7)</div>
+              <p style="font-size: 11px; color: var(--color-on-surface-variant); margin: 0;">Equipped with live satellite telemetry for road safety and cross-border protection.</p>
             </div>
           </div>
 
@@ -327,6 +564,112 @@
             </div>
           </div>
 
+          <!-- Cambodia Delivery & Pickup Options -->
+          <div style="margin-bottom: 1.25rem;">
+            <label class="input-label" style="display: flex; justify-content: space-between; align-items: center;">
+              <span>Delivery / Pickup Option</span>
+              <span style="font-size: 11px; color: #16a34a; font-weight: 700;">Phnom Penh & Siem Reap</span>
+            </label>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px;">
+              <button
+                type="button"
+                (click)="deliveryType.set('pickup_at_store')"
+                [style.border-color]="deliveryType() === 'pickup_at_store' ? 'var(--color-primary)' : 'var(--color-edge-deep)'"
+                [style.background]="deliveryType() === 'pickup_at_store' ? 'rgba(37,99,235,0.08)' : 'transparent'"
+                style="border-width: 1px; border-style: solid; border-radius: 10px; padding: 10px 6px; text-align: center; cursor: pointer;"
+              >
+                <span class="material-symbols-outlined" style="font-size: 20px; display: block; margin: 0 auto 4px;">storefront</span>
+                <span style="font-size: 11px; font-weight: 700; display: block; color: var(--color-on-surface);">Store Pickup</span>
+                <span style="font-size: 10px; color: #16a34a; font-weight: 600;">FREE</span>
+              </button>
+              
+              <button
+                type="button"
+                (click)="deliveryType.set('hotel_delivery')"
+                [style.border-color]="deliveryType() === 'hotel_delivery' ? 'var(--color-primary)' : 'var(--color-edge-deep)'"
+                [style.background]="deliveryType() === 'hotel_delivery' ? 'rgba(37,99,235,0.08)' : 'transparent'"
+                style="border-width: 1px; border-style: solid; border-radius: 10px; padding: 10px 6px; text-align: center; cursor: pointer;"
+              >
+                <span class="material-symbols-outlined" style="font-size: 20px; display: block; margin: 0 auto 4px;">hotel</span>
+                <span style="font-size: 11px; font-weight: 700; display: block; color: var(--color-on-surface);">Hotel Drop</span>
+                <span style="font-size: 10px; color: var(--color-on-surface-variant); font-weight: 600;">+$3.00 (12.3k ៛)</span>
+              </button>
+
+              <button
+                type="button"
+                (click)="deliveryType.set('airport_pickup')"
+                [style.border-color]="deliveryType() === 'airport_pickup' ? 'var(--color-primary)' : 'var(--color-edge-deep)'"
+                [style.background]="deliveryType() === 'airport_pickup' ? 'rgba(37,99,235,0.08)' : 'transparent'"
+                style="border-width: 1px; border-style: solid; border-radius: 10px; padding: 10px 6px; text-align: center; cursor: pointer;"
+              >
+                <span class="material-symbols-outlined" style="font-size: 20px; display: block; margin: 0 auto 4px;">flight_land</span>
+                <span style="font-size: 11px; font-weight: 700; display: block; color: var(--color-on-surface);">Airport</span>
+                <span style="font-size: 10px; color: var(--color-on-surface-variant); font-weight: 600;">+$5.00 (20.5k ៛)</span>
+              </button>
+            </div>
+
+            @if (deliveryType() === 'hotel_delivery') {
+              <div style="margin-top: 10px; display: grid; grid-template-columns: 2fr 1fr; gap: 8px;">
+                <input
+                  type="text"
+                  placeholder="Hotel Name (e.g. Hyatt, Rosewood)"
+                  [ngModel]="hotelName()"
+                  (ngModelChange)="hotelName.set($event)"
+                  style="font-size: 12px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--color-edge-deep); background: var(--color-surface-deep); color: var(--color-on-surface);"
+                />
+                <input
+                  type="text"
+                  placeholder="Room No."
+                  [ngModel]="roomNumber()"
+                  (ngModelChange)="roomNumber.set($event)"
+                  style="font-size: 12px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--color-edge-deep); background: var(--color-surface-deep); color: var(--color-on-surface);"
+                />
+              </div>
+            }
+
+            @if (deliveryType() === 'airport_pickup') {
+              <div style="margin-top: 10px;">
+                <input
+                  type="text"
+                  placeholder="Flight Arrival Number (e.g. K6 812 or ZA 431)"
+                  [ngModel]="flightNumber()"
+                  (ngModelChange)="flightNumber.set($event)"
+                  style="width: 100%; font-size: 12px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--color-edge-deep); background: var(--color-surface-deep); color: var(--color-on-surface);"
+                />
+              </div>
+            }
+          </div>
+
+          <!-- Deposit Handover Method -->
+          <div style="margin-bottom: 1.25rem;">
+            <label class="input-label" style="display: flex; justify-content: space-between; align-items: center;">
+              <span>Security Deposit Guarantee</span>
+              <span style="font-size: 11px; color: #0284c7; font-weight: 700;">100% Refundable</span>
+            </label>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px;">
+              <button
+                type="button"
+                (click)="depositMethod.set('cash_at_store')"
+                [style.border-color]="depositMethod() === 'cash_at_store' ? 'var(--color-primary)' : 'var(--color-edge-deep)'"
+                [style.background]="depositMethod() === 'cash_at_store' ? 'rgba(37,99,235,0.08)' : 'transparent'"
+                style="border-width: 1px; border-style: solid; border-radius: 10px; padding: 8px 10px; text-align: left; cursor: pointer;"
+              >
+                <div style="font-size: 12px; font-weight: 700; color: var(--color-on-surface);">Cash Deposit</div>
+                <div style="font-size: 10px; color: var(--color-on-surface-variant);">Returned upon handover</div>
+              </button>
+              <button
+                type="button"
+                (click)="depositMethod.set('original_passport')"
+                [style.border-color]="depositMethod() === 'original_passport' ? 'var(--color-primary)' : 'var(--color-edge-deep)'"
+                [style.background]="depositMethod() === 'original_passport' ? 'rgba(37,99,235,0.08)' : 'transparent'"
+                style="border-width: 1px; border-style: solid; border-radius: 10px; padding: 8px 10px; text-align: left; cursor: pointer;"
+              >
+                <div style="font-size: 12px; font-weight: 700; color: var(--color-on-surface);">Hold Passport</div>
+                <div style="font-size: 10px; color: var(--color-on-surface-variant);">Held safely at store vault</div>
+              </button>
+            </div>
+          </div>
+
           <!-- Error Alert -->
           @if (bookingError()) {
             <div class="error-alert">
@@ -335,7 +678,7 @@
             </div>
           }
 
-          <!-- Estimated Total Box -->
+          <!-- Estimated Total Box (USD & KHR Dual Currency) -->
           <div class="estimation-box" style="flex-direction: column; align-items: stretch; gap: 0.75rem;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
               <div>
@@ -344,27 +687,42 @@
                   {{ estimateUnits }} {{ rentalType() === 'hourly' ? 'hours' : (rentalType() === 'monthly' ? 'months' : (rentalType() === 'yearly' ? 'years' : 'days')) }} × {{ qty() }} {{ qty() > 1 ? 'vehicles' : 'vehicle' }}
                 </div>
               </div>
-              <div class="est-amount" style="font-size: 1.25rem;">
+              <div class="est-amount" style="font-size: 1.15rem;">
                 ${{ estimate }}
               </div>
             </div>
+
+            @if (deliveryFee > 0) {
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <div class="est-label">Delivery Fee</div>
+                  <div class="est-breakdown">{{ deliveryType() === 'hotel_delivery' ? 'Hotel Delivery' : 'Airport Drop-off' }}</div>
+                </div>
+                <div class="est-amount" style="font-size: 1.15rem; color: #16a34a;">
+                  +${{ deliveryFee }}
+                </div>
+              </div>
+            }
             
             @if (depositAmount > 0) {
               <div style="display: flex; justify-content: space-between; align-items: center;">
                 <div>
                   <div class="est-label">Security Deposit (Refundable)</div>
                   <div class="est-breakdown">
-                    ${{ vehicle()?.securityDeposit }} × {{ qty() }} {{ qty() > 1 ? 'vehicles' : 'vehicle' }}
+                    ${{ vehicle()?.securityDeposit }} × {{ qty() }} {{ qty() > 1 ? 'vehicles' : 'vehicle' }} ({{ depositMethod() === 'original_passport' ? 'Passport held' : 'Cash' }})
                   </div>
                 </div>
-                <div class="est-amount" style="font-size: 1.25rem; color: #0284c7;">
+                <div class="est-amount" style="font-size: 1.15rem; color: #0284c7;">
                   ${{ depositAmount }}
                 </div>
               </div>
             }
 
             <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 0.75rem;">
-              <div class="est-label" style="font-size: 0.95rem; font-weight: 800; color: #0f172a;">{{ 'VEHICLE_DETAILS.ESTIMATED_TOTAL' | translate }}</div>
+              <div>
+                <div class="est-label" style="font-size: 0.95rem; font-weight: 800; color: #0f172a;">{{ 'VEHICLE_DETAILS.ESTIMATED_TOTAL' | translate }}</div>
+                <div style="font-size: 0.85rem; font-weight: 700; color: #16a34a;">≈ {{ toKhr(totalWithDeposit) }}</div>
+              </div>
               <div class="est-amount">
                 ${{ totalWithDeposit }}
               </div>

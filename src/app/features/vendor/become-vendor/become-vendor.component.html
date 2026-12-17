@@ -1,0 +1,179 @@
+<div class="min-h-screen bg-slate-900 text-slate-100 flex flex-col pt-10" style="background: var(--color-background); color: var(--color-on-surface)">
+  
+  <!-- Hero Section -->
+  <div class="w-full max-w-7xl mx-auto px-6 lg:px-8 pt-20 pb-16 flex flex-col lg:flex-row items-center gap-12">
+    <div class="flex-1 space-y-8">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm font-semibold">
+        <span class="material-symbols-outlined text-sm">rocket_launch</span>
+        Grow Your Business With Us
+      </div>
+      <h1 class="text-5xl md:text-7xl font-black leading-tight tracking-tight">
+        Turn your idle vehicles into <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-500">Revenue.</span>
+      </h1>
+      <p class="text-xl text-slate-400 max-w-2xl leading-relaxed">
+        Join the Cambo Rent Partner Network. List your vehicles, manage your fleet effortlessly, and reach thousands of verified customers every day.
+      </p>
+      
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center flex-shrink-0 border border-blue-500/20">
+            <span class="material-symbols-outlined text-blue-400">group</span>
+          </div>
+          <div>
+            <h3 class="font-bold text-lg mb-1" style="color: var(--color-on-surface)">Massive Reach</h3>
+            <p class="text-sm text-slate-400">Access thousands of daily active users looking for rentals.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center flex-shrink-0 border border-emerald-500/20">
+            <span class="material-symbols-outlined text-emerald-400">payments</span>
+          </div>
+          <div>
+            <h3 class="font-bold text-lg mb-1" style="color: var(--color-on-surface)">Secure Payouts</h3>
+            <p class="text-sm text-slate-400">Get paid quickly and securely with our automated system.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center flex-shrink-0 border border-purple-500/20">
+            <span class="material-symbols-outlined text-purple-400">admin_panel_settings</span>
+          </div>
+          <div>
+            <h3 class="font-bold text-lg mb-1" style="color: var(--color-on-surface)">Total Control</h3>
+            <p class="text-sm text-slate-400">Manage pricing, availability, and bookings in real-time.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center flex-shrink-0 border border-orange-500/20">
+            <span class="material-symbols-outlined text-orange-400">support_agent</span>
+          </div>
+          <div>
+            <h3 class="font-bold text-lg mb-1" style="color: var(--color-on-surface)">24/7 Support</h3>
+            <p class="text-sm text-slate-400">Our dedicated partner support team is always here for you.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Application Form Card -->
+    <div class="flex-1 w-full max-w-xl relative">
+      <!-- Glows -->
+      <div class="absolute -top-10 -right-10 w-72 h-72 bg-emerald-600/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-10 -left-10 w-72 h-72 bg-blue-600/20 rounded-full blur-3xl pointer-events-none"></div>
+      
+      <div class="bg-slate-800/80 backdrop-blur-2xl border border-slate-700/50 rounded-3xl p-8 shadow-2xl relative z-10" style="background: rgba(15, 23, 42, 0.6)">
+        <h2 class="text-2xl font-bold mb-6" style="color: var(--color-on-surface)">Apply for a Store</h2>
+        
+        <div *ngIf="success()" class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-4 rounded-xl mb-6 flex items-center gap-3">
+          <span class="material-symbols-outlined text-xl">check_circle</span>
+          <p class="font-medium">{{ success() }}</p>
+        </div>
+
+        <div *ngIf="error()" class="bg-red-500/10 border border-red-500/30 text-red-400 p-4 rounded-xl mb-6 flex items-center gap-3">
+          <span class="material-symbols-outlined text-xl">error</span>
+          <p class="font-medium">{{ error() }}</p>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-5" *ngIf="!success()">
+          
+          <!-- Store Name -->
+          <div class="form-control">
+            <label class="block text-sm font-medium text-slate-300 mb-1.5">Business / Store Name <span class="text-red-400">*</span></label>
+            <input type="text" formControlName="name"
+              class="w-full bg-slate-900/50 border rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all"
+              [class.border-red-500]="f['name'].invalid && f['name'].touched"
+              [class.border-slate-700]="!(f['name'].invalid && f['name'].touched)"
+              placeholder="e.g. Premium Auto Rentals">
+            <p *ngIf="f['name'].invalid && f['name'].touched" class="text-red-400 text-xs mt-1">Store name is required (min 3 characters).</p>
+          </div>
+
+          <!-- Location -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="form-control">
+              <label class="block text-sm font-medium text-slate-300 mb-1.5">City / Region <span class="text-red-400">*</span></label>
+              <input type="text" formControlName="locationCity"
+                class="w-full bg-slate-900/50 border rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition-all"
+                [class.border-red-500]="f['locationCity'].invalid && f['locationCity'].touched"
+                [class.border-slate-700]="!(f['locationCity'].invalid && f['locationCity'].touched)"
+                placeholder="e.g. Phnom Penh">
+              <p *ngIf="f['locationCity'].invalid && f['locationCity'].touched" class="text-red-400 text-xs mt-1">City is required.</p>
+            </div>
+            <div class="form-control">
+              <label class="block text-sm font-medium text-slate-300 mb-1.5">Street Address</label>
+              <input type="text" formControlName="locationAddress"
+                class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition-all"
+                placeholder="e.g. 123 Main St">
+            </div>
+          </div>
+
+          <!-- Contact Info -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="form-control">
+              <label class="block text-sm font-medium text-slate-300 mb-1.5">Contact Number <span class="text-red-400">*</span></label>
+              <input type="text" formControlName="contactPhone"
+                class="w-full bg-slate-900/50 border rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition-all"
+                [class.border-red-500]="f['contactPhone'].invalid && f['contactPhone'].touched"
+                [class.border-slate-700]="!(f['contactPhone'].invalid && f['contactPhone'].touched)"
+                placeholder="+855 ...">
+              <p *ngIf="f['contactPhone'].invalid && f['contactPhone'].touched" class="text-red-400 text-xs mt-1">Phone is required.</p>
+            </div>
+            <div class="form-control">
+              <label class="block text-sm font-medium text-slate-300 mb-1.5">Contact Email</label>
+              <input type="email" formControlName="contactEmail"
+                class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition-all"
+                placeholder="store@example.com">
+            </div>
+          </div>
+
+          <!-- Bank Details -->
+          <div>
+            <label class="block text-sm font-medium text-slate-300 mb-1.5">Bank Details (For Payouts) <span class="text-red-400">*</span></label>
+            <div class="grid grid-cols-1 gap-3">
+              <input type="text" formControlName="bankAccountName"
+                class="w-full bg-slate-900/50 border rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition-all"
+                [class.border-red-500]="f['bankAccountName'].invalid && f['bankAccountName'].touched"
+                [class.border-slate-700]="!(f['bankAccountName'].invalid && f['bankAccountName'].touched)"
+                placeholder="Account Holder Name">
+              <div class="grid grid-cols-2 gap-3">
+                <input type="text" formControlName="bankAccountNumber"
+                  class="w-full bg-slate-900/50 border rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition-all"
+                  [class.border-red-500]="f['bankAccountNumber'].invalid && f['bankAccountNumber'].touched"
+                  [class.border-slate-700]="!(f['bankAccountNumber'].invalid && f['bankAccountNumber'].touched)"
+                  placeholder="Account Number">
+                <input type="text" formControlName="bankName"
+                  class="w-full bg-slate-900/50 border rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition-all"
+                  [class.border-red-500]="f['bankName'].invalid && f['bankName'].touched"
+                  [class.border-slate-700]="!(f['bankName'].invalid && f['bankName'].touched)"
+                  placeholder="Bank Name (e.g. ABA)">
+              </div>
+              <p *ngIf="(f['bankAccountName'].invalid || f['bankAccountNumber'].invalid || f['bankName'].invalid) && f['bankAccountName'].touched" class="text-red-400 text-xs">All bank fields are required.</p>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="form-control">
+            <label class="block text-sm font-medium text-slate-300 mb-1.5">Tell us about your fleet</label>
+            <textarea formControlName="description" rows="3"
+              class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500 transition-all resize-none"
+              placeholder="What kind of vehicles do you plan to list?"></textarea>
+          </div>
+
+          <!-- Agree to Terms -->
+          <div class="flex items-start gap-3 pt-1">
+            <input type="checkbox" formControlName="agreedToTerms" id="agreedToTerms"
+              class="w-4 h-4 mt-1 rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500 cursor-pointer flex-shrink-0">
+            <label for="agreedToTerms" class="text-sm text-slate-400 cursor-pointer leading-relaxed">
+              I agree to the <a href="#" class="text-emerald-400 hover:underline">Terms & Conditions</a> and understand my store requires admin approval before going live.
+            </label>
+          </div>
+          <p *ngIf="f['agreedToTerms'].invalid && f['agreedToTerms'].touched" class="text-red-400 text-xs -mt-3">You must agree to the terms to proceed.</p>
+
+          <button type="submit" [disabled]="form.invalid || loading()"
+            class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 rounded-xl shadow-lg transition-all disabled:opacity-50 flex items-center justify-center gap-2 mt-4">
+            <span *ngIf="loading()" class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+            {{ loading() ? 'Submitting Application...' : 'Submit Application' }}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

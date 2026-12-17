@@ -1,0 +1,155 @@
+<div class="cal-page">
+  <div class="cal-container">
+    <v-page-header title="LAYOUT.CALENDAR" description="VENDOR.CAL.SUBTITLE">
+      <button
+        type="button"
+        class="v-btn v-btn-secondary"
+        (click)="load()"
+        [attr.aria-label]="'VENDOR.CAL.REFRESH' | translate"
+        [attr.title]="'VENDOR.CAL.REFRESH' | translate"
+      >
+        <span class="material-symbols-outlined" style="font-size: 18px" aria-hidden="true">refresh</span>
+        <span class="hidden sm:inline">{{ 'VENDOR.CAL.REFRESH' | translate }}</span>
+      </button>
+      <a routerLink="/vendor/bookings" class="v-btn v-btn-primary">
+        <span class="material-symbols-outlined" style="font-size: 18px" aria-hidden="true">add</span>
+        <span class="hidden sm:inline">{{ 'VENDOR.CAL.NEW_BOOKING' | translate }}</span>
+      </a>
+    </v-page-header>
+
+    @if (loading()) {
+      <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+        <v-stat-card label="VENDOR.CAL.STAT_PICKUPS" [loading]="true" />
+        <v-stat-card label="VENDOR.CAL.STAT_JOURNEYS" [loading]="true" />
+        <v-stat-card label="VENDOR.CAL.STAT_RETURNS" [loading]="true" />
+        <v-stat-card label="VENDOR.CAL.STAT_PENDING" [loading]="true" />
+      </div>
+      <v-skeleton variant="card" />
+    } @else if (error()) {
+      <div class="v-card p-10 text-center">
+        <span class="material-symbols-outlined" style="font-size: 32px; color: var(--v-danger-fg)" aria-hidden="true">error</span>
+        <h2 class="text-[17px] font-bold mt-2 mb-1" style="color: var(--v-text)">{{ 'VENDOR.CAL.ERROR_TITLE' | translate }}</h2>
+        <p class="text-[13px] mt-0 mb-5" style="color: var(--v-text-muted)">{{ 'VENDOR.CAL.ERROR_DESC' | translate }}</p>
+        <button type="button" class="v-btn v-btn-primary" (click)="load()">{{ 'VENDOR.COMMON.RETRY' | translate }}</button>
+      </div>
+    } @else {
+      <!-- Month stats -->
+      <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+        <v-stat-card label="VENDOR.CAL.STAT_PICKUPS" [value]="monthStats().pickups" icon="key" />
+        <v-stat-card label="VENDOR.CAL.STAT_JOURNEYS" [value]="monthStats().journeys" icon="directions_car" />
+        <v-stat-card label="VENDOR.CAL.STAT_RETURNS" [value]="monthStats().returns" icon="assignment_return" />
+        <v-stat-card label="VENDOR.CAL.STAT_PENDING" [value]="monthStats().pending" icon="schedule" />
+      </div>
+
+      <div class="cal-layout">
+        <!-- Month grid -->
+        <section class="v-card cal-card" aria-label="Calendar">
+          <div class="cal-toolbar">
+            <div class="flex items-center gap-1">
+              <button type="button" class="cal-icon-btn" (click)="prevMonth()" [attr.aria-label]="'VENDOR.CAL.PREV' | translate" [attr.title]="'VENDOR.CAL.PREV' | translate">
+                <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+              </button>
+              <button type="button" class="cal-icon-btn" (click)="nextMonth()" [attr.aria-label]="'VENDOR.CAL.NEXT' | translate" [attr.title]="'VENDOR.CAL.NEXT' | translate">
+                <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+              </button>
+              <button type="button" class="cal-today-btn" (click)="goToday()">{{ 'VENDOR.CAL.TODAY' | translate }}</button>
+            </div>
+            <h2 class="cal-month">{{ monthLabel() }}</h2>
+            <span class="cal-count v-tabular">{{ monthStats().total }} {{ 'VENDOR.CAL.BOOKINGS_WORD' | translate }}</span>
+          </div>
+
+          <div class="cal-weekdays" aria-hidden="true">
+            @for (key of weekdayKeys; track key) {
+              <span>{{ key | translate }}</span>
+            }
+          </div>
+
+          <div class="cal-grid" role="grid">
+            @for (week of weeks(); track $index) {
+              @for (day of week; track day.date.getTime()) {
+                <button
+                  type="button"
+                  class="cal-day"
+                  [class.is-outside]="!day.inMonth"
+                  [class.is-today]="day.isToday"
+                  [class.is-selected]="isSelected(day)"
+                  [class.is-weekend]="day.isWeekend"
+                  [attr.aria-pressed]="isSelected(day)"
+                  [attr.aria-label]="day.date | appDate: 'fullDate'"
+                  (click)="selectDay(day)"
+                >
+                  <span class="cal-day-num v-tabular">{{ day.dayNumber }}</span>
+                  @if (day.bookings.length) {
+                    <span class="cal-dots" aria-hidden="true">
+                      @for (b of sortedBookings(day.bookings).slice(0, 3); track b._id) {
+                        <span class="cal-dot" [ngClass]="dotClass(b.status)"></span>
+                      }
+                      @if (day.bookings.length > 3) {
+                        <span class="cal-more">+{{ day.bookings.length - 3 }}</span>
+                      }
+                    </span>
+                    <span class="cal-labels" aria-hidden="true">
+                      @for (b of sortedBookings(day.bookings).slice(0, 2); track b._id) {
+                        <span class="cal-chip" [ngClass]="dotClass(b.status)">{{ vehicleName(b) }}</span>
+                      }
+                    </span>
+                  }
+                </button>
+              }
+            }
+          </div>
+
+          <div class="cal-legend">
+            <span><i class="cal-dot cal-dot-sm dot-active"></i>{{ 'VENDOR.CAL.LEGEND_ACTIVE' | translate }}</span>
+            <span><i class="cal-dot cal-dot-sm dot-upcoming"></i>{{ 'VENDOR.CAL.LEGEND_UPCOMING' | translate }}</span>
+            <span><i class="cal-dot cal-dot-sm dot-pending"></i>{{ 'VENDOR.CAL.LEGEND_PENDING' | translate }}</span>
+            <span><i class="cal-dot cal-dot-sm dot-done"></i>{{ 'VENDOR.CAL.LEGEND_DONE' | translate }}</span>
+          </div>
+        </section>
+
+        <!-- Selected day panel -->
+        <aside class="v-card cal-day-panel">
+          <div class="cal-panel-head">
+            <p class="cal-panel-label">{{ 'VENDOR.CAL.SELECTED_DAY' | translate }}</p>
+            <h2 class="cal-panel-title">{{ selectedDateLabel() }}</h2>
+            <p class="cal-panel-count v-tabular">
+              {{ selectedBookings().length }} {{ 'VENDOR.CAL.BOOKINGS_WORD' | translate }}
+            </p>
+          </div>
+
+          @if (selectedBookings().length) {
+            <div class="cal-panel-list">
+              @for (booking of selectedBookings(); track booking._id) {
+                <a routerLink="/vendor/bookings" class="cal-booking">
+                  <span class="cal-booking-avatar" [style.background]="avatarColor(customerName(booking))" aria-hidden="true">
+                    {{ initials(customerName(booking)) }}
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-[13.5px] font-semibold truncate" style="color: var(--v-text)">{{ customerName(booking) }}</span>
+                    <span class="block text-[12px] truncate" style="color: var(--v-text-subtle)">
+                      {{ vehicleName(booking) }} · {{ nights(booking) }} {{ 'VENDOR.CAL.DAYS_WORD' | translate }}
+                    </span>
+                    <span class="block text-[11.5px] v-tabular mt-0.5" style="color: var(--v-text-muted)">
+                      {{ booking.startDate | appDate: 'd MMM' }} – {{ booking.endDate | appDate: 'd MMM' }}
+                      @if (booking.totalPrice) { · {{ booking.totalPrice | money }} }
+                    </span>
+                  </span>
+                  <v-status-chip [status]="booking.status" />
+                </a>
+              }
+            </div>
+          } @else {
+            <v-empty-state icon="event_available" title="VENDOR.CAL.NO_BOOKINGS" description="VENDOR.CAL.NO_BOOKINGS_DESC" />
+          }
+
+          <div class="cal-panel-foot">
+            <a routerLink="/vendor/bookings" class="cal-panel-link">
+              {{ 'VENDOR.COMMON.VIEW_ALL' | translate }}
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </aside>
+      </div>
+    }
+  </div>
+</div>

@@ -1,126 +1,48 @@
 :host {
   display: block;
   min-height: 100vh;
-  background: var(--color-bg-deep);
-  color: var(--color-on-surface);
+  background: #f8faf9;
+  color: #1e293b;
 }
 
-/* ===== Matcha sidebar ===== */
-.customer-sidebar {
-  background: #0B3D20;
-  width: 256px;
+/* Custom Scrollbar for sidebar navigation */
+.customer-sidebar nav::-webkit-scrollbar {
+  width: 4px;
+}
+.customer-sidebar nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
 }
 
-/* ===== Logo styling ===== */
-.logo-icon-wrapper {
-  position: relative;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  flex-shrink: 0;
-  overflow: hidden;
-}
-
-.logo-img {
-  width: 100%;
-  height: 100%;
-  border-radius: 10px;
-  object-fit: cover;
-}
-
-.logo-fallback {
-  width: 100%;
-  height: 100%;
-  border-radius: 10px;
-  align-items: center;
-  justify-content: center;
-  background: #7ba05b;
-}
-
-/* Larger icons and text as requested */
-.customer-sidebar .material-symbols-outlined {
-  font-size: 26px !important;
-}
-.customer-sidebar .sb-label {
-  font-size: 16px !important;
-  font-weight: 600;
-  letter-spacing: 0.3px;
-}
-
-/* Desktop: a slim icon rail that expands to full width on hover. */
-@media (min-width: 1024px) {
-  .customer-sidebar {
-    width: 80px;
-    overflow-x: hidden;
-    transition: width 0.25s ease;
-  }
-  .customer-sidebar:hover {
-    width: 256px;
-  }
-  /* Labels collapse to zero width while collapsed (so they don't overflow the
-     rail or push icons off-centre) and expand back in on hover. */
-  .customer-sidebar .sb-label {
-    opacity: 0;
-    max-width: 0;
-    overflow: hidden;
-    transition: opacity 0.18s ease, max-width 0.25s ease;
-    white-space: nowrap;
-    pointer-events: none;
-  }
-  .customer-sidebar:hover .sb-label {
-    opacity: 1;
-    max-width: 200px;
-    pointer-events: auto;
-  }
-  /* Centre icons in the collapsed rail; left-align them when expanded. */
-  .customer-sidebar .sb-row {
-    justify-content: center;
-  }
-  .customer-sidebar:hover .sb-row {
-    justify-content: flex-start;
-  }
-}
-
-/* Active nav item — keep the icon/text readable on the matcha background. */
-a.active,
-a.active .material-symbols-outlined {
+/* Active Nav Item Highlighting */
+.active-nav-link {
+  background: rgba(255, 255, 255, 0.15) !important;
   color: #ffffff !important;
+  font-weight: 700 !important;
 }
 
-/* When the sidebar expands on hover, push the page content to the right instead
-   of letting the (fixed) sidebar overlay it. The base offset is `pl-20` (80px);
-   on hover it grows to the full 256px rail width. */
-.customer-main {
-  transition: padding-left 0.25s ease;
-  background: #fdfdfc;
+.active-nav-link .material-symbols-outlined {
+  color: #34d399 !important;
 }
-.customer-main > header {
-  min-height: 64px;
-  height: 64px;
-}
-@media (min-width: 1024px) {
-  .customer-sidebar:hover ~ .customer-main {
-    padding-left: 256px;
+
+@keyframes scaleUp {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
   }
-  .customer-main {
-    padding-left: 80px;
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
   }
 }
 
-/* ============================================================
-   MOBILE OVERRIDES
-   ============================================================ */
-@media (max-width: 1023px) {
-  .customer-main {
-    padding-left: 0 !important;
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
   }
-
-  .customer-sidebar {
-    width: min(100%, 18rem);
-    height: 100vh;
-    height: 100dvh;
-    overflow-y: auto;
-    overflow-x: hidden;
-    -webkit-overflow-scrolling: touch;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

@@ -1,0 +1,297 @@
+<div class="earn-page">
+  <div class="earn-container">
+    <v-page-header title="LAYOUT.EARNINGS" description="VENDOR.EARN.SUBTITLE">
+      <button type="button" class="v-btn v-btn-secondary" (click)="load()" [attr.aria-label]="'VENDOR.EARN.REFRESH' | translate" [attr.title]="'VENDOR.EARN.REFRESH' | translate">
+        <span class="material-symbols-outlined" style="font-size: 18px" aria-hidden="true">refresh</span>
+        <span class="hidden sm:inline">{{ 'VENDOR.EARN.REFRESH' | translate }}</span>
+      </button>
+      <button type="button" class="v-btn v-btn-primary" [disabled]="loading() || !filteredRows().length" (click)="exportCsv()">
+        <span class="material-symbols-outlined" style="font-size: 18px" aria-hidden="true">download</span>
+        <span class="hidden sm:inline">{{ 'VENDOR.EARN.EXPORT' | translate }}</span>
+      </button>
+    </v-page-header>
+
+    @if (data(); as data) {
+      <p class="earn-badge-line">
+        <span class="earn-badge">{{ 'VENDOR.EARN.BADGE_TOTAL' | translate: { count: data.rows.length + data.payouts.length } }}</span>
+        <span class="earn-source-note">{{ (data.source === 'ledger' ? 'VENDOR.EARN.SOURCE_LEDGER_NOTE' : 'VENDOR.EARN.SOURCE_BOOKINGS_NOTE') | translate }}</span>
+      </p>
+    }
+
+    @if (loading()) {
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        @for (i of [1, 2, 3, 4]; track i) { <v-stat-card label="VENDOR.EARN.STAT_AVAILABLE" [loading]="true" /> }
+      </div>
+      <v-skeleton variant="card" />
+      <v-skeleton variant="table" />
+    } @else if (error()) {
+      <div class="v-card p-10 text-center">
+        <span class="material-symbols-outlined" style="font-size: 32px; color: var(--v-danger-fg)" aria-hidden="true">error</span>
+        <h2 class="text-[17px] font-bold mt-2 mb-1" style="color: var(--v-text)">{{ 'VENDOR.EARN.ERROR_TITLE' | translate }}</h2>
+        <p class="text-[13px] mt-0 mb-5" style="color: var(--v-text-muted)">{{ 'VENDOR.EARN.ERROR_DESC' | translate }}</p>
+        <button type="button" class="v-btn v-btn-primary" (click)="load()">{{ 'VENDOR.COMMON.RETRY' | translate }}</button>
+      </div>
+    } @else if (data(); as data) {
+      @if (!data.store.payoutReady) {
+        <section class="earn-alert" role="status">
+          <span class="earn-alert-icon material-symbols-outlined" aria-hidden="true">account_balance_wallet</span>
+          <div class="flex-1 min-w-0">
+            <p class="earn-alert-title">{{ 'VENDOR.EARN.PAYOUT_SETUP_TITLE' | translate }}</p>
+            <p class="earn-alert-desc">{{ 'VENDOR.EARN.PAYOUT_SETUP_DESC' | translate }}</p>
+          </div>
+          <a routerLink="/vendor/settings/bank" class="v-btn v-btn-primary earn-alert-btn">
+            {{ 'VENDOR.EARN.PAYOUT_SETUP_CTA' | translate }}
+            <span class="material-symbols-outlined" style="font-size: 18px" aria-hidden="true">arrow_forward</span>
+          </a>
+        </section>
+      }
+
+      <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+        <v-stat-card label="VENDOR.EARN.STAT_AVAILABLE" [value]="(data.balance.available | money)" hint="VENDOR.EARN.HINT_AVAILABLE" icon="account_balance_wallet" />
+        <v-stat-card label="VENDOR.EARN.STAT_PENDING" [value]="(data.balance.pending | money)" hint="VENDOR.EARN.HINT_PENDING" icon="hourglass_top" />
+        <v-stat-card label="VENDOR.EARN.STAT_PAID_OUT" [value]="(data.balance.paidOut | money)" hint="VENDOR.EARN.HINT_PAID_OUT" icon="send_money" />
+        <v-stat-card label="VENDOR.EARN.STAT_COMMISSION_ALL" [value]="(data.balance.commission | money)" hint="VENDOR.EARN.HINT_COMMISSION_ALL" icon="percent" />
+      </div>
+
+      <section>
+        <div class="earn-toolbar">
+          <h2 class="earn-section-title">{{ 'VENDOR.DASH.THIS_PERIOD' | translate }}</h2>
+          <div class="earn-seg" role="group" aria-label="{{ 'VENDOR.EARN.PERIOD_LABEL' | translate }}">
+            @for (option of periodOptions; track option.id) {
+              <button type="button" class="earn-seg-btn" [class.is-active]="period() === option.id" [attr.aria-pressed]="period() === option.id" (click)="setPeriod(option.id)">
+                {{ option.key | translate }}
+              </button>
+            }
+          </div>
+        </div>
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+          <v-stat-card label="VENDOR.EARN.STAT_NET" [value]="(totals().net | money)" hint="VENDOR.EARN.HINT_NET" icon="paid" [trend]="netTrend()" />
+          <v-stat-card label="VENDOR.EARN.STAT_GROSS" [value]="(totals().gross | money)" hint="VENDOR.EARN.HINT_GROSS" icon="receipt_long" />
+          <v-stat-card label="VENDOR.EARN.STAT_COMMISSION" [value]="(totals().commission | money)" hint="VENDOR.EARN.HINT_COMMISSION_ALL" icon="percent" />
+          <v-stat-card label="VENDOR.EARN.STAT_TRIPS" [value]="totals().trips" hint="VENDOR.EARN.HINT_TRIPS" icon="directions_car" />
+        </div>
+        <p class="earn-note">{{ 'VENDOR.EARN.NOTE' | translate: { rate: data.store.commissionRate } }}</p>
+      </section>
+
+      <div class="earn-grid">
+        <section class="v-card earn-chart-card">
+          <div class="earn-card-head">
+            <div class="min-w-0">
+              <h2 class="earn-section-title">{{ 'VENDOR.EARN.CHART_TITLE2' | translate }}</h2>
+              <p class="earn-card-sub">
+                <span class="v-tabular">{{ chartTotal() | money }}</span>
+                <span aria-hidden="true"> · </span>
+                {{ 'VENDOR.EARN.CHART_SUB' | translate }}
+              </p>
+            </div>
+            <div class="earn-seg earn-seg-small" role="group" aria-label="{{ 'VENDOR.EARN.CHART_TITLE2' | translate }}">
+              @for (option of chartOptions; track option.id) {
+                <button type="button" class="earn-seg-btn" [class.is-active]="chartMode() === option.id" [attr.aria-pressed]="chartMode() === option.id" (click)="setChartMode(option.id)">
+                  {{ option.key | translate }}
+                </button>
+              }
+            </div>
+          </div>
+          @if (chartBuckets().length) {
+            <div class="earn-chart">
+              <div class="earn-chart-grid" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+              <div class="earn-chart-bars" role="img" [attr.aria-label]="'VENDOR.EARN.CHART_TITLE2' | translate">
+                @for (bucket of chartBuckets(); track bucket.key) {
+                  <div class="earn-bar" [title]="bucketTitle(bucket)" [style.height]="barHeight(chartMode() === 'net' ? bucket.net : bucket.gross)"></div>
+                }
+              </div>
+            </div>
+            <div class="earn-chart-axis" aria-hidden="true">
+              <span>{{ chartBuckets()[0].label }}</span>
+              <span>{{ chartBuckets()[chartBuckets().length - 1].label }}</span>
+            </div>
+          } @else {
+            <v-empty-state icon="bar_chart" title="VENDOR.EARN.EMPTY_CHART" description="VENDOR.EARN.EMPTY_CHART_DESC" />
+          }
+          <p class="earn-card-note">{{ 'VENDOR.EARN.PAYOUT_NOTE' | translate }}</p>
+        </section>
+
+        <div class="earn-side">
+          <section class="v-card p-5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="earn-section-title">{{ 'VENDOR.EARN.PAYOUT_METHOD' | translate }}</h2>
+              @if (data.store.payoutReady) {
+                <a routerLink="/vendor/settings/bank" class="earn-link">{{ 'VENDOR.EARN.MANAGE' | translate }}</a>
+              }
+            </div>
+            @if (data.store.payoutReady) {
+              <div class="earn-payout-row">
+                <span class="earn-payout-icon material-symbols-outlined" aria-hidden="true">account_balance</span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-[13.5px] font-semibold truncate" style="color: var(--v-text)">{{ data.store.payoutMethodLabel }}</span>
+                  <span class="block text-[12px] mt-0.5" style="color: var(--v-text-subtle)">{{ 'VENDOR.EARN.PAYOUT_READY' | translate }}</span>
+                </span>
+                <v-status-chip status="approved" label="VENDOR.STATUS.APPROVED" />
+              </div>
+              <p class="earn-card-note">{{ 'VENDOR.EARN.PAYOUT_CADENCE' | translate }}</p>
+            } @else {
+              <div class="earn-payout-row">
+                <span class="earn-payout-icon is-warn material-symbols-outlined" aria-hidden="true">pending_actions</span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-[13.5px] font-semibold" style="color: var(--v-text)">{{ 'VENDOR.EARN.NO_PAYOUT_METHOD' | translate }}</span>
+                  <span class="block text-[12px] mt-0.5" style="color: var(--v-text-subtle)">{{ 'VENDOR.EARN.NO_PAYOUT_METHOD_DESC' | translate }}</span>
+                </span>
+              </div>
+              <a routerLink="/vendor/settings/bank" class="v-btn v-btn-primary w-full mt-3">
+                <span class="material-symbols-outlined" style="font-size: 18px" aria-hidden="true">link</span>
+                {{ 'VENDOR.EARN.PAYOUT_SETUP_CTA' | translate }}
+              </a>
+            }
+          </section>
+
+          <section class="v-card p-5">
+            <h2 class="earn-section-title">{{ 'VENDOR.EARN.TOP_VEHICLES' | translate }}</h2>
+            @if (topVehicles().length) {
+              <div class="earn-top-list">
+                @for (vehicle of topVehicles(); track vehicle.id; let i = $index) {
+                  <div class="earn-top-row">
+                    <span class="earn-rank">{{ i + 1 }}</span>
+                    @if (vehicle.image) {
+                      <img class="earn-top-img" [src]="vehicle.image" [alt]="vehicle.name" loading="lazy" />
+                    } @else {
+                      <span class="earn-top-img earn-top-fallback material-symbols-outlined" aria-hidden="true">directions_car</span>
+                    }
+                    <span class="flex-1 min-w-0">
+                      <span class="block text-[13.5px] font-semibold truncate" style="color: var(--v-text)">{{ vehicle.name }}</span>
+                      <span class="block text-[12px]" style="color: var(--v-text-subtle)">{{ vehicle.trips }} {{ 'VENDOR.DASH.TRIPS' | translate }}</span>
+                    </span>
+                    <span class="text-[13.5px] font-bold v-tabular" style="color: var(--v-text)">{{ vehicle.net | money }}</span>
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="earn-empty-text">{{ 'VENDOR.EARN.EMPTY_TOP' | translate }}</p>
+            }
+          </section>
+        </div>
+      </div>
+
+      <section class="v-card overflow-hidden">
+        <div class="earn-table-head-bar">
+          <div class="min-w-0">
+            <h2 class="earn-section-title">{{ 'VENDOR.EARN.TRANSACTIONS' | translate }}</h2>
+            <p class="earn-card-sub">{{ 'VENDOR.EARN.TRANSACTIONS_SUB2' | translate }}</p>
+          </div>
+          <div class="earn-filters">
+            <label class="earn-search">
+              <span class="material-symbols-outlined" aria-hidden="true">search</span>
+              <input type="search" class="earn-search-input" [ngModel]="search()" (ngModelChange)="onSearch($event)" [placeholder]="'VENDOR.EARN.SEARCH_PH' | translate" [attr.aria-label]="'VENDOR.EARN.SEARCH_PH' | translate" />
+            </label>
+            <select class="earn-select" [ngModel]="bucketFilter()" (ngModelChange)="setBucket($event)" [attr.aria-label]="'VENDOR.EARN.COL_BUCKET' | translate">
+              @for (option of bucketOptions; track option.id) {
+                <option [ngValue]="option.id">{{ option.key | translate }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        @if (filteredRows().length) {
+          <div class="earn-table-wrap">
+            <table class="earn-table">
+              <thead>
+                <tr>
+                  <th>{{ 'VENDOR.EARN.COL_DATE' | translate }}</th>
+                  <th>{{ 'VENDOR.EARN.COL_CUSTOMER' | translate }}</th>
+                  <th class="earn-hide-sm">{{ 'VENDOR.EARN.COL_VEHICLE' | translate }}</th>
+                  <th class="earn-num">{{ 'VENDOR.EARN.COL_GROSS' | translate }}</th>
+                  <th class="earn-num earn-hide-md">{{ 'VENDOR.EARN.COL_COMMISSION' | translate }}</th>
+                  <th class="earn-num">{{ 'VENDOR.EARN.COL_NET' | translate }}</th>
+                  <th class="earn-hide-md">{{ 'VENDOR.EARN.COL_METHOD' | translate }}</th>
+                  <th>{{ 'VENDOR.EARN.COL_BUCKET' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of visibleRows(); track row.id) {
+                  <tr>
+                    <td class="v-tabular">{{ row.date | appDate: 'dd MMM yyyy' }}</td>
+                    <td>
+                      <span class="earn-customer">
+                        <span class="earn-avatar" aria-hidden="true">{{ initials(row.customerName) }}</span>
+                        <span class="font-semibold truncate" style="color: var(--v-text)">{{ row.customerName }}</span>
+                      </span>
+                    </td>
+                    <td class="earn-hide-sm">
+                      <span class="earn-vehicle">
+                        @if (row.vehicleImage) {
+                          <img class="earn-veh-img" [src]="row.vehicleImage" [alt]="row.vehicleName" loading="lazy" />
+                        } @else {
+                          <span class="material-symbols-outlined earn-veh-icon" aria-hidden="true">directions_car</span>
+                        }
+                        <span class="truncate">{{ row.vehicleName }}</span>
+                      </span>
+                    </td>
+                    <td class="earn-num v-tabular">{{ row.gross | money }}</td>
+                    <td class="earn-num earn-hide-md v-tabular" style="color: var(--v-text-muted)">−{{ row.commission | money }}</td>
+                    <td class="earn-num v-tabular font-bold" style="color: var(--v-text)">{{ row.net | money }}</td>
+                    <td class="earn-hide-md">{{ methodLabel(row.paymentMethod) | translate }}</td>
+                    <td>
+                      <v-status-chip [status]="row.bucket === 'pending' ? 'pending' : 'approved'" [label]="row.bucket === 'pending' ? 'VENDOR.EARN.BUCKET_PENDING' : 'VENDOR.EARN.BUCKET_AVAILABLE'" />
+                      @if (row.refunded) {
+                        <span class="earn-refunded">−{{ row.refunded | money }} {{ 'VENDOR.EARN.REFUNDED' | translate }}</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (filteredRows().length > visibleRows().length) {
+            <div class="earn-more">
+              <button type="button" class="v-btn v-btn-secondary" (click)="showMore()">
+                {{ 'VENDOR.EARN.SHOW_MORE' | translate }}
+                <span class="material-symbols-outlined" style="font-size: 18px" aria-hidden="true">expand_more</span>
+              </button>
+            </div>
+          }
+        } @else if (search() || bucketFilter() !== 'all') {
+          <v-empty-state icon="search_off" title="VENDOR.EARN.EMPTY_SEARCH" description="VENDOR.EARN.EMPTY_SEARCH_DESC" />
+        } @else {
+          <v-empty-state icon="payments" title="VENDOR.EARN.EMPTY" description="VENDOR.EARN.EMPTY_DESC" />
+        }
+      </section>
+
+      <section class="v-card overflow-hidden">
+        <div class="earn-table-head-bar">
+          <div class="min-w-0">
+            <h2 class="earn-section-title">{{ 'VENDOR.EARN.PAYOUT_HISTORY' | translate }}</h2>
+            <p class="earn-card-sub">{{ 'VENDOR.EARN.PAYOUT_HISTORY_SUB' | translate }}</p>
+          </div>
+        </div>
+        @if (data.payouts.length) {
+          <div class="earn-table-wrap">
+            <table class="earn-table">
+              <thead>
+                <tr>
+                  <th>{{ 'VENDOR.EARN.COL_DATE' | translate }}</th>
+                  <th>{{ 'VENDOR.EARN.PAYOUT_METHOD' | translate }}</th>
+                  <th class="earn-num">{{ 'VENDOR.EARN.COL_AMOUNT' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (payout of data.payouts; track payout.id) {
+                  <tr>
+                    <td class="v-tabular">{{ payout.date | appDate: 'dd MMM yyyy' }}</td>
+                    <td>
+                      <span class="earn-customer">
+                        <span class="earn-avatar" aria-hidden="true"><span class="material-symbols-outlined" style="font-size: 16px">account_balance</span></span>
+                        <span class="truncate">{{ payout.description || data.store.payoutMethodLabel || ('VENDOR.EARN.PAYOUT_METHOD' | translate) }}</span>
+                      </span>
+                    </td>
+                    <td class="earn-num v-tabular font-bold" style="color: var(--v-text)">{{ payout.amount | money }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <v-empty-state icon="send_money" title="VENDOR.EARN.EMPTY_PAYOUTS" description="VENDOR.EARN.EMPTY_PAYOUTS_DESC" />
+        }
+      </section>
+    }
+  </div>
+</div>

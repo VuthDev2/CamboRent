@@ -33,7 +33,7 @@ export class VehicleService {
     if (filter?.location) params = params.set('location', filter.location);
     if (filter?.minPrice) params = params.set('minPrice', filter.minPrice);
     if (filter?.maxPrice) params = params.set('maxPrice', filter.maxPrice);
-    if (filter?.available) params = params.set('available', 'true');
+    if (filter?.available !== undefined) params = params.set('available', String(filter.available));
     if (filter?.sort) params = params.set('sort', filter.sort);
     return this.http.get<VehicleListResponse>(`${API}/vehicles`, { params });
   }

@@ -40,9 +40,18 @@ export class UserService {
     return this.http.delete<{ message: string }>(`${API}/users/${id}`);
   }
 
-  uploadIdDocument(file: File) {
+  uploadIdDocument(file: File, idType: string = 'national_id') {
     const formData = new FormData();
     formData.append('idDocument', file);
+    formData.append('idType', idType);
     return this.http.post<{ message: string, user: User }>(`${API}/users/upload-id`, formData);
+  }
+
+  getPendingKycList() {
+    return this.http.get<{ users: User[], total: number }>(`${API}/users/kyc/pending`);
+  }
+
+  reviewUserKyc(userId: string, action: 'approve' | 'reject', reason?: string) {
+    return this.http.put<{ message: string, user: User }>(`${API}/users/${userId}/kyc-review`, { action, reason });
   }
 }

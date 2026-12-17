@@ -6,7 +6,7 @@ const User = require('../models/User');
 // For admins: gets all conversations grouped by user
 const getMessages = async (req, res, next) => {
   try {
-    const isAdmin = req.user.role === 'admin';
+    const isAdmin = req.user.role === 'admin' || req.user.role === 'store_owner';
     const userId = req.query.userId || req.user._id;
 
     if (isAdmin && !req.query.userId) {
@@ -82,7 +82,7 @@ const sendMessage = async (req, res, next) => {
   try {
     const { text, userId } = req.body;
     const senderId = req.user._id;
-    const isAdmin = req.user.role === 'admin';
+    const isAdmin = req.user.role === 'admin' || req.user.role === 'store_owner';
     
     const targetUserId = isAdmin ? userId : req.user._id;
 

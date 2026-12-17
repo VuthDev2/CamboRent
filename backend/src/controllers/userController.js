@@ -1,5 +1,7 @@
 const User = require('../models/User');
 const ActivityLog = require('../models/ActivityLog');
+const Notification = require('../models/Notification');
+const telegramService = require('../services/telegramService');
 
 // Escape user-supplied strings before using them in a MongoDB $regex to prevent ReDoS.
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -155,23 +157,121 @@ const uploadIdDocument = async (req, res, next) => {
       return res.status(400).json({ message: 'No file uploaded.' });
     }
 
-    // Assuming the file path from multer/resizeAndSave is something like 'uploads/filename.jpg'
-    // The path stored in DB should be relative or a full URL depending on static file serving setup.
-    // Given the upload middleware uses `dest: '../../uploads'`, let's store the filename.
-    const relativePath = `/uploads/${req.file.filename}`;
+    const relativePath = req.file.path;
+    const idType = req.body.idType || 'national_id';
 
     const user = await User.findByIdAndUpdate(
       req.user._id,
-      { idDocumentUrl: relativePath, idVerified: true },
+      {
+        idDocumentUrl: relativePath,
+        idType,
+        idStatus: 'pending',
+        idVerified: false,
+        idRejectionReason: ''
+      },
       { new: true }
     );
 
     if (!user) return res.status(404).json({ message: 'User not found.' });
 
-    res.json({ message: 'ID Document uploaded successfully.', user });
+    // Notify Admin via in-app notification
+    await Notification.create({
+      userId: null,
+      title: 'New KYC Verification Request',
+      message: `${user.name} submitted their ${idType.replace('_', ' ')} for verification.`,
+      type: 'account',
+      link: '/admin/users'
+    });
+
+    // Notify Admin via Telegram Channel/Group
+    telegramService.notifyKycSubmitted({ user, idType }).catch(() => {});
+
+    res.json({
+      message: 'ID Document uploaded successfully. Awaiting admin review.',
+      user
+    });
   } catch (err) {
     next(err);
   }
 };
 
-module.exports = { createUser, getUsers, getUser, updateUser, deleteUser, uploadIdDocument };
+// GET /api/users/kyc/pending (admin)
+const getPendingKycList = async (req, res, next) => {
+  try {
+    const pendingUsers = await User.find({ idStatus: 'pending' })
+      .select('name email phone idDocumentUrl idType idStatus createdAt')
+      .sort({ updatedAt: -1 });
+
+    res.json({ users: pendingUsers, total: pendingUsers.length });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// PUT /api/users/:id/kyc-review (admin)
+const reviewUserKyc = async (req, res, next) => {
+  try {
+    const { action, reason } = req.body; // action: 'approve' | 'reject'
+    if (!['approve', 'reject'].includes(action)) {
+      return res.status(400).json({ message: "Action must be either 'approve' or 'reject'." });
+    }
+
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: 'User not found.' });
+
+    if (action === 'approve') {
+      user.idStatus = 'verified';
+      user.idVerified = true;
+      user.idVerifiedAt = new Date();
+      user.idVerifiedBy = req.user._id;
+      user.idRejectionReason = '';
+
+      await Notification.create({
+        userId: user._id,
+        title: 'Identity Verified Successfully',
+        message: 'Your identity document has been approved! You are now authorized to book and drive our vehicles.',
+        type: 'account',
+        link: '/customer/profile'
+      });
+    } else {
+      user.idStatus = 'rejected';
+      user.idVerified = false;
+      user.idRejectionReason = reason || 'Document was unclear or expired. Please upload a clear photo.';
+
+      await Notification.create({
+        userId: user._id,
+        title: 'Identity Verification Rejected',
+        message: `Your ID verification could not be approved: ${user.idRejectionReason}. Please re-upload a clear document.`,
+        type: 'account',
+        link: '/customer/profile'
+      });
+    }
+
+    await user.save();
+
+    await ActivityLog.create({
+      adminId: req.user._id,
+      adminName: req.user.name,
+      action: action === 'approve' ? 'Approve KYC' : 'Reject KYC',
+      resource: 'User',
+      resourceId: user._id,
+      details: `${action === 'approve' ? 'Approved' : 'Rejected'} KYC for ${user.email} (${reason || 'OK'})`,
+      ip: req.ip
+    });
+
+    res.json({ message: `User KYC ${action}d successfully.`, user });
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = {
+  createUser,
+  getUsers,
+  getUser,
+  updateUser,
+  deleteUser,
+  uploadIdDocument,
+  getPendingKycList,
+  reviewUserKyc
+};

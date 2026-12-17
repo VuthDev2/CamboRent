@@ -37,6 +37,7 @@
             "styles": [
               "src/material-theme.scss",
               "src/styles/theme.css",
+              "src/styles/vendor-ui.css",
               "src/styles/base.css",
               "src/styles/components.css",
               "src/app/features/auth/shared/auth.styles.css"

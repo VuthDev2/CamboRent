@@ -1,6 +1,6 @@
 :host {
   display: block;
-  background-color: #f8f9fa;
+  background-color: #f8faf9;
   min-height: 100vh;
   padding-bottom: 6rem;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -12,13 +12,15 @@
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  border-bottom: 1px solid #f1f3f5;
+  border-radius: 20px;
+  border: 1px solid #e2e8f0;
   margin-bottom: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
 .profile-avatar {
-  width: 64px;
-  height: 64px;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
   background: #0b3d20;
   display: flex;
@@ -28,32 +30,44 @@
   font-size: 1.5rem;
   font-weight: 800;
   flex-shrink: 0;
+  border: 3px solid #e2e8f0;
 }
 
 .section-title {
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   font-weight: 800;
-  color: #111827;
-  padding: 0 1.5rem;
+  color: #0f172a;
+  padding: 0 0.5rem;
   margin-bottom: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .menu-list {
   background: white;
   margin-bottom: 1.5rem;
+  border-radius: 20px;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
 .menu-item {
   display: flex;
   align-items: center;
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid #f1f3f5;
+  padding: 1.1rem 1.5rem;
   text-decoration: none;
   background: transparent;
   border: none;
+  border-bottom: 1px solid #f1f5f9;
   width: 100%;
   text-align: left;
   cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.menu-item:hover {
+  background-color: #f8faf9;
 }
 
 .menu-item:last-child {
@@ -61,18 +75,20 @@
 }
 
 .menu-icon {
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #f0fdf4;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-right: 1rem;
+  margin-right: 1.1rem;
   flex-shrink: 0;
 }
 
 .menu-icon .material-symbols-outlined {
-  color: #166534;
-  font-size: 1.35rem;
+  color: #0b3d20;
+  font-size: 1.25rem;
 }
 
 .menu-content {
@@ -83,17 +99,17 @@
 .menu-title {
   font-weight: 700;
   font-size: 0.95rem;
-  color: #111827;
-  margin-bottom: 0.2rem;
+  color: #0f172a;
+  margin-bottom: 0.15rem;
 }
 
 .menu-desc {
   font-size: 0.75rem;
-  color: #6b7280;
+  color: #64748b;
 }
 
 .chevron {
-  color: #9ca3af;
+  color: #94a3b8;
 }
 
 .logout-btn {
@@ -101,17 +117,21 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  width: calc(100% - 3rem);
-  margin: 1rem 1.5rem 2rem;
-  padding: 0.85rem;
-  border-radius: 12px;
-  border: 1px solid #fee2e2;
+  width: 100%;
+  padding: 0.95rem;
+  border-radius: 16px;
+  border: 1px solid #fecdd3;
   background: white;
-  color: #dc2626;
+  color: #e11d48;
   font-weight: 800;
   font-size: 0.95rem;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  transition: all 0.2s;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.logout-btn:hover {
+  background: #fff1f2;
 }
 
 .logout-btn .material-symbols-outlined {

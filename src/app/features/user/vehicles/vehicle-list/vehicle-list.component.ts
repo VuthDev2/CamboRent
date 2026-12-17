@@ -1,9 +1,8 @@
 import { Component, inject, signal, computed, effect, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule, NgOptimizedImage } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
-import { TranslatePipe } from '@ngx-translate/core';
 import { VehicleService } from '../../../../core/services/vehicle.service';
 import { Vehicle, VehicleFilter } from '../../../../models/vehicle.model';
 import { SearchService } from '../../../../core/services/search.service';
@@ -12,7 +11,7 @@ import { SeoService } from '../../../../core/services/seo.service';
 @Component({
   selector: 'app-vehicle-list',
   standalone: true,
-  imports: [FormsModule, CommonModule, RouterLink, NgOptimizedImage, TranslatePipe],
+  imports: [FormsModule, CommonModule, RouterLink],
   templateUrl: './vehicle-list.component.html',
   styleUrl: './vehicle-list.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,11 +20,24 @@ export class VehicleListComponent implements OnInit {
   private readonly vehicleService = inject(VehicleService);
   private readonly searchService = inject(SearchService);
   private readonly seoService = inject(SeoService);
+  private readonly route = inject(ActivatedRoute);
+
+  readonly viewMode = signal<'grid' | 'list'>('grid');
+  readonly mobileFilterOpen = signal(false);
 
   ngOnInit() {
     this.seoService.updateSeoTags({
       title: 'Browse Vehicles - Cambo Rent',
       description: 'Explore our fleet of premium cars, motorcycles, and bicycles available for rent across Cambodia. Find the perfect ride for your next journey.',
+    });
+
+    this.route.queryParams.subscribe((params) => {
+      if (params['type']) {
+        this.selectedType.set(params['type']);
+      }
+      if (params['fuel']) {
+        this.selectedFuel.set(params['fuel']);
+      }
     });
   }
 
@@ -54,6 +66,25 @@ export class VehicleListComponent implements OnInit {
   readonly minSeats = signal(0);
   readonly selectedFuel = signal('');
   readonly pageSize = 9;
+
+  readonly activeFiltersCount = computed(() => {
+    let count = 0;
+    if (this.selectedType()) count++;
+    if (this.selectedTransmission()) count++;
+    if (this.selectedFuel()) count++;
+    if (this.onlyAvailable()) count++;
+    if (this.maxPrice() < 200) count++;
+    if (this.minSeats() > 0) count++;
+    return count;
+  });
+
+  toggleMobileFilter(): void {
+    this.mobileFilterOpen.set(!this.mobileFilterOpen());
+  }
+
+  setViewMode(mode: 'grid' | 'list'): void {
+    this.viewMode.set(mode);
+  }
 
   /** Open accordion sections in the sidebar filter */
   readonly openSections = signal<Set<string>>(new Set(['type', 'price', 'avail']));

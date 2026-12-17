@@ -64,6 +64,21 @@
         >
           {{ 'NAV.FLEET' | translate }}
         </a>
+        <a
+          routerLink="/stores"
+          routerLinkActive="active-nav-link"
+          class="nav-link"
+        >
+          Marketplace
+        </a>
+        <a
+          routerLink="/partners"
+          routerLinkActive="active-nav-link"
+          class="nav-link"
+          style="color: #10b981; font-weight: bold;"
+        >
+          For Businesses
+        </a>
       </div>
 
       <!-- Auth Actions (Desktop) -->
@@ -146,6 +161,21 @@
           >
             <span class="material-symbols-outlined text-lg">directions_car</span> {{ 'NAV.FLEET' | translate }}
           </a>
+          <a
+            routerLink="/stores"
+            (click)="mobileOpen.set(false)"
+            class="mobile-nav-link"
+          >
+            <span class="material-symbols-outlined text-lg">storefront</span> Marketplace
+          </a>
+          <a
+            routerLink="/partners"
+            (click)="mobileOpen.set(false)"
+            class="mobile-nav-link"
+            style="color: #10b981;"
+          >
+            <span class="material-symbols-outlined text-lg">storefront</span> For Businesses
+          </a>
           <div class="border-t my-2" style="border-color: rgba(255, 255, 255, 0.07)"></div>
           <a
             routerLink="/login"
@@ -210,6 +240,7 @@
           <a routerLink="/" class="text-sm transition-colors hover:text-emerald-400" style="color: rgba(255, 255, 255, 0.7);">{{ 'FOOTER.HOME' | translate }}</a>
           <a routerLink="/about" class="text-sm transition-colors hover:text-emerald-400" style="color: rgba(255, 255, 255, 0.7);">{{ 'FOOTER.ABOUT' | translate }}</a>
           <a routerLink="/contact" class="text-sm transition-colors hover:text-emerald-400" style="color: rgba(255, 255, 255, 0.7);">{{ 'FOOTER.CONTACT' | translate }}</a>
+          <a routerLink="/partners" class="text-sm transition-colors hover:text-emerald-400 font-bold" style="color: #10b981;">For Businesses</a>
         </div>
       </div>
 

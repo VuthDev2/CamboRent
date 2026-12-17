@@ -1,126 +1,242 @@
-<div class="px-4 py-6 lg:px-12 lg:py-10 max-w-lg lg:max-w-7xl mx-auto transition-all">
-  <!-- Title -->
-  <div class="mb-6 lg:mb-10">
-    <h1 class="text-2xl lg:text-3xl font-bold text-[#111827]">{{ 'LAYOUT.PAYMENTS' | translate }}</h1>
-    <p class="text-sm lg:text-base text-[#4b5563] mt-1 pr-6 leading-relaxed">
-      {{ 'PAYMENT.HISTORY_DESC' | translate }}
-    </p>
-  </div>
+<div class="min-h-full pb-20 font-sans bg-[#f8faf9]">
 
-  <!-- Desktop Two Column Wrapper -->
-  <div class="flex flex-col lg:flex-row lg:gap-12 lg:items-start">
-    
-    <!-- Left Column -->
-    <div class="lg:w-5/12 lg:sticky lg:top-24 flex flex-col gap-8">
-
-  <!-- {{ 'PAYMENT.TOTAL_PAID' | translate }} Card (Reusing the original balance-card style) -->
-  <div class="balance-card">
-    <p class="text-xs lg:text-sm font-bold mb-1 opacity-90 tracking-wide">{{ 'PAYMENT.TOTAL_PAID' | translate }}</p>
-    <h2 class="text-3xl lg:text-4xl font-black mb-3">{{ stats[0].value }}</h2>
-    <p class="text-xs lg:text-sm opacity-90">{{ 'PAYMENT.ACROSS_BOOKINGS' | translate:{ value: stats[1].value } }}</p>
-    
-    <div class="absolute right-4 bottom-4 w-16 h-16 opacity-80 flex items-center justify-center">
-      <span class="material-symbols-outlined text-[4rem] text-green-300 drop-shadow-lg">check_circle</span>
-    </div>
-  </div>
-
-  <!-- Payment Methods -->
-  <div>
-    <div class="flex items-center justify-between mb-4">
-      <h3 class="text-[1.05rem] font-bold text-[#111827]">{{ 'PAYMENT.USED_METHODS' | translate }}</h3>
-    </div>
-
-    @if (methods().length === 0) {
-      <div class="bg-gray-50 rounded-xl p-4 text-center border border-dashed border-gray-200">
-        <p class="text-sm text-gray-500">{{ 'PAYMENT.NO_METHODS' | translate }}</p>
+  <!-- ===== PAGE HEADER ===== -->
+  <div class="px-5 sm:px-8 lg:px-12 pt-7 pb-4 bg-white border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200/80 mb-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+          <span>Billing & Financial Records</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight m-0">
+          {{ 'LAYOUT.PAYMENTS' | translate }}
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1">
+          Review payment receipts, digital settlement history, and supported payment methods across Cambodia.
+        </p>
       </div>
-    } @else {
-      @for (m of methods(); track m.method) {
-        <div class="method-card">
-          <div class="card-logo" [class.aba]="m.method === 'ABA Pay'" [class.mastercard]="m.method === 'Card'">
-            {{ m.method === 'ABA Pay' ? 'ABA' : (m.method === 'Card' ? 'Card' : m.method | slice:0:3 | uppercase) }}
-          </div>
-          <div class="flex-1">
-            <h4 class="font-bold text-sm text-[#111827]">{{ m.method }}</h4>
-            <p class="text-xs text-[#6b7280]">{{ 'PAYMENT.USED_TIMES' | translate:{ count: m.count } }}</p>
+
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">
+          <span class="material-symbols-outlined text-[16px] text-emerald-600">lock</span>
+          <span>256-Bit Encrypted Ledger</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 mt-6">
+
+    <!-- ===== TWO COLUMN LAYOUT ===== -->
+    <div class="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
+      
+      <!-- ===== LEFT COLUMN: FINANCIAL OVERVIEW & PAYMENT METHODS ===== -->
+      <div class="w-full lg:w-5/12 flex flex-col gap-6 lg:sticky lg:top-24">
+        
+        <!-- Total Paid Card (Executive Emerald Gradient) -->
+        <div class="relative overflow-hidden rounded-3xl p-6 sm:p-7 bg-gradient-to-br from-[#0B3D20] via-[#166534] to-[#042413] text-white shadow-lg border border-emerald-700/50">
+          <div class="absolute -right-6 -bottom-6 w-36 h-36 bg-emerald-400/20 rounded-full blur-2xl pointer-events-none"></div>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-xs font-bold tracking-wider uppercase text-emerald-200">Total Settled</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">
+                Verified Customer
+              </span>
+            </div>
+
+            <div class="text-3xl sm:text-4xl font-black tracking-tight leading-none mb-1">
+              {{ stats[0].value }}
+            </div>
+            <p class="text-xs font-semibold text-emerald-200/90 mb-4">
+              Across {{ stats[1].value }} successful rental settlements
+            </p>
+
+            <div class="pt-4 border-t border-white/10 flex items-center justify-between text-xs text-emerald-100/80">
+              <span class="flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[16px] text-emerald-300">verified</span>
+                <span>Zero Hidden Fees</span>
+              </span>
+              <span>Cambo Rent Pay</span>
+            </div>
           </div>
         </div>
-      }
-    }
-  </div>
-  
-  <!-- Secure Footer Card (Desktop Left Column) -->
-  <div class="secure-card hidden lg:flex mt-4">
-    <div class="secure-icon">
-      <span class="material-symbols-outlined text-[2.5rem] opacity-90">gpp_good</span>
-    </div>
-    <div class="flex-1">
-      <h4 class="font-bold text-[#111827] text-[0.9rem]">{{ 'PAYMENT.SECURE_PAYMENTS' | translate }}</h4>
-      <p class="text-[0.7rem] text-[#6b7280] mt-0.5">{{ 'PAYMENT.SECURE_DESC' | translate }}</p>
-    </div>
-    <div class="opacity-30">
-      <span class="material-symbols-outlined text-2xl">check_circle</span>
-    </div>
-  </div>
-  </div> <!-- End Left Column -->
 
-  <!-- Right Column -->
-  <div class="lg:w-7/12">
-  <!-- Payment History -->
-  <div class="bg-white lg:p-8 lg:rounded-[24px] lg:border lg:border-gray-100 lg:shadow-sm">
-    <div class="flex items-center justify-between mb-4">
-      <h3 class="text-[1.05rem] font-bold text-[#111827]">{{ 'PAYMENT.HISTORY' | translate }}</h3>
-    </div>
-
-    @if (loading()) {
-      <div class="flex justify-center items-center py-12">
-        <span class="material-symbols-outlined animate-spin text-3xl text-gray-400">progress_activity</span>
-      </div>
-    } @else if (filteredPayments().length === 0) {
-      <div class="flex flex-col items-center justify-center py-12 text-center">
-        <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
-          <span class="material-symbols-outlined text-3xl text-gray-400">receipt_long</span>
+        <!-- Metric Counters (3 small cards) -->
+        <div class="grid grid-cols-3 gap-3">
+          @for (st of stats.slice(1); track st.label) {
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 text-center shadow-2xs">
+              <span class="material-symbols-outlined text-[20px] mb-1" [style.color]="st.color">{{ st.icon }}</span>
+              <p class="text-base font-extrabold text-slate-900 leading-tight">{{ st.value }}</p>
+              <p class="text-[10px] font-semibold text-slate-500 uppercase mt-0.5">{{ st.label }}</p>
+            </div>
+          }
         </div>
-        <h3 class="font-bold text-gray-900">{{ 'PAYMENT.NO_PAYMENTS' | translate }}</h3>
-        <p class="text-sm text-gray-500 mt-1">{{ 'PAYMENT.NO_PAYMENTS_DESC' | translate }}</p>
-      </div>
-    } @else {
-      @for (payment of filteredPayments(); track payment._id) {
-        <div class="history-card">
-          <div class="history-icon" [class.wallet]="$any(payment.method) === 'Wallet'">
-            <span class="material-symbols-outlined">{{ $any(payment.method) === 'Wallet' ? 'account_balance_wallet' : 'directions_car' }}</span>
-          </div>
-          <div class="flex-1">
-            <h4 class="font-bold text-sm text-[#111827]">{{ $any(payment.method) === 'Wallet' ? ('PAYMENT.WALLET_TOP_UP' | translate) : ('PAYMENT.BOOKING_PAYMENT' | translate) }}</h4>
-            @if($any(payment.method) !== 'Wallet') {
-              <p class="text-xs text-[#6b7280] my-0.5">#CRB{{ getTransactionRef(payment) | uppercase }}</p>
-            }
-            <p class="text-xs text-[#9ca3af] mt-0.5">{{ payment.createdAt | date: 'MMM dd, yyyy' }}</p>
-          </div>
-          <div class="text-right">
-            <p class="font-bold text-[1.05rem] text-[#166534]">${{ payment.amount }}</p>
-            <span class="status-pill {{ payment.status === 'succeeded' ? 'paid' : payment.status }}">{{ payment.status === 'succeeded' ? ('PAYMENT.PAID' | translate) : (payment.status | titlecase) }}</span>
+
+        <!-- Cambodia Payment Gateways -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-2xs">
+          <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3 flex items-center justify-between">
+            <span>Accepted Payment Channels</span>
+            <span class="material-symbols-outlined text-[16px] text-slate-400">account_balance_wallet</span>
+          </h3>
+
+          <div class="space-y-2.5">
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="w-9 h-9 rounded-lg bg-sky-600 text-white font-black text-xs flex items-center justify-center flex-shrink-0">
+                KHQR
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-bold text-slate-900 leading-tight">Bakong & ABA KHQR</p>
+                <p class="text-[11px] text-slate-500">Scan to pay instantly from any Cambodian bank</p>
+              </div>
+              <span class="material-symbols-outlined text-emerald-600 text-[18px]">check_circle</span>
+            </div>
+
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="w-9 h-9 rounded-lg bg-emerald-700 text-white font-black text-xs flex items-center justify-center flex-shrink-0">
+                PAY
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-bold text-slate-900 leading-tight">Pay at Store Pickup</p>
+                <p class="text-[11px] text-slate-500">Cash (USD / KHR) or POS card terminal</p>
+              </div>
+              <span class="material-symbols-outlined text-emerald-600 text-[18px]">check_circle</span>
+            </div>
+
+            <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white font-black text-xs flex items-center justify-center flex-shrink-0">
+                CARD
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-bold text-slate-900 leading-tight">Visa & Mastercard</p>
+                <p class="text-[11px] text-slate-500">International cards accepted with 3D Secure</p>
+              </div>
+              <span class="material-symbols-outlined text-emerald-600 text-[18px]">check_circle</span>
+            </div>
           </div>
         </div>
-      }
-    }
 
-  </div>
-  </div> <!-- End Right Column -->
-  </div> <!-- End Two Column Wrapper -->
+        <!-- Security Card -->
+        <div class="bg-emerald-50/70 border border-emerald-200/70 rounded-2xl p-4 flex items-start gap-3">
+          <span class="material-symbols-outlined text-emerald-700 text-[24px] mt-0.5">gpp_good</span>
+          <div>
+            <h4 class="text-xs font-bold text-emerald-950 m-0">National Bank of Cambodia Certified</h4>
+            <p class="text-[11px] text-emerald-800/80 mt-0.5 leading-snug">
+              All transactions comply with NBC digital currency standards. Deposits are safeguarded under escrow guarantee.
+            </p>
+          </div>
+        </div>
 
-  <!-- Secure Footer Card (Mobile Only) -->
-  <div class="secure-card lg:hidden mt-8">
-    <div class="secure-icon">
-      <span class="material-symbols-outlined text-[2.5rem] opacity-90">gpp_good</span>
+      </div>
+
+      <!-- ===== RIGHT COLUMN: TRANSACTION LEDGER & FILTER TABS ===== -->
+      <div class="w-full lg:w-7/12">
+        <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-2xs">
+          
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900 m-0">Transaction Ledger</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Comprehensive audit log of your booking payments.</p>
+            </div>
+
+            <!-- Filter Status Chips -->
+            <div class="flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
+              @for (tab of tabs(); track tab.key) {
+                <button
+                  type="button"
+                  (click)="setFilter(tab.key)"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap flex-shrink-0"
+                  [class]="filter() === tab.key ? 'bg-[#0B3D20] text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'"
+                >
+                  <span>{{ tab.label }}</span>
+                  <span
+                    class="text-[10px] font-extrabold px-1.5 py-0.2 rounded"
+                    [class]="filter() === tab.key ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'"
+                  >
+                    {{ tab.count }}
+                  </span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Loading State -->
+          @if (loading()) {
+            <div class="py-16 text-center">
+              <span class="material-symbols-outlined animate-spin text-3xl text-emerald-700">progress_activity</span>
+              <p class="text-xs text-slate-500 font-semibold mt-2">Loading transactions...</p>
+            </div>
+          } @else if (loadError()) {
+            <div class="py-12 text-center bg-rose-50 rounded-2xl p-6">
+              <span class="material-symbols-outlined text-3xl text-rose-500">error</span>
+              <p class="text-xs font-bold text-rose-800 mt-2">Failed to load payment history</p>
+            </div>
+          } @else if (filteredPayments().length === 0) {
+            <div class="py-16 text-center">
+              <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <span class="material-symbols-outlined text-[32px]">receipt_long</span>
+              </div>
+              <h3 class="text-base font-bold text-slate-800 m-0">{{ 'PAYMENT.NO_PAYMENTS' | translate }}</h3>
+              <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">{{ 'PAYMENT.NO_PAYMENTS_DESC' | translate }}</p>
+            </div>
+          } @else {
+            <!-- Payment Cards -->
+            <div class="space-y-3">
+              @for (payment of filteredPayments(); track payment._id) {
+                <div class="p-4 rounded-2xl border border-slate-200/70 hover:border-slate-300 hover:shadow-xs transition-all bg-white flex items-center justify-between gap-4">
+                  
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <div
+                      class="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
+                      [style.background-color]="getMethodMeta(payment.method).bg"
+                    >
+                      <span class="material-symbols-outlined text-[22px]" [style.color]="getMethodMeta(payment.method).color">
+                        {{ getMethodMeta(payment.method).icon }}
+                      </span>
+                    </div>
+
+                    <div class="min-w-0">
+                      <h4 class="text-xs sm:text-sm font-bold text-slate-900 truncate m-0 leading-tight">
+                        {{ getBookingName(payment) }}
+                      </h4>
+                      <div class="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5 flex-wrap">
+                        <span class="font-mono text-slate-400">#CRB{{ getTransactionRef(payment) }}</span>
+                        <span>·</span>
+                        <span>{{ payment.createdAt | date: 'mediumDate' }}</span>
+                        <span>·</span>
+                        <span class="font-semibold text-slate-700">{{ payment.method }}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="text-right flex-shrink-0">
+                    <p class="text-sm sm:text-base font-black text-[#0B3D20] m-0 leading-tight">
+                      ${{ payment.amount | number: '1.2-2' }}
+                    </p>
+                    <p class="text-[10px] font-semibold text-emerald-600 m-0">
+                      ≈ {{ toKhr(payment.amount) }}
+                    </p>
+                    <div class="mt-1">
+                      <span
+                        class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider"
+                        [class]="payment.status === 'succeeded' ? 'bg-emerald-100 text-emerald-800' :
+                                 payment.status === 'pending' ? 'bg-amber-100 text-amber-800' :
+                                 payment.status === 'refunded' ? 'bg-blue-100 text-blue-800' : 'bg-rose-100 text-rose-800'"
+                      >
+                        {{ payment.status }}
+                      </span>
+                    </div>
+                  </div>
+
+                </div>
+              }
+            </div>
+          }
+
+        </div>
+      </div>
+
     </div>
-    <div class="flex-1">
-      <h4 class="font-bold text-[#111827] text-[0.9rem]">{{ 'PAYMENT.SECURE_PAYMENTS' | translate }}</h4>
-      <p class="text-[0.7rem] text-[#6b7280] mt-0.5">{{ 'PAYMENT.SECURE_DESC' | translate }}</p>
-    </div>
-    <div class="opacity-30">
-      <span class="material-symbols-outlined text-2xl">check_circle</span>
-    </div>
+
   </div>
 
 </div>

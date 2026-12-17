@@ -39,14 +39,18 @@ class VehicleService {
     if (transmission) filter.transmission = transmission;
     if (location) filter.location = { $regex: location, $options: 'i' };
     if (available === 'true') filter.available = true;
+    else if (available === 'false') filter.available = false;
     if (minPrice) filter['pricing.day'] = { $gte: Number(minPrice) };
     if (maxPrice) filter['pricing.day'] = { ...filter['pricing.day'], $lte: Number(maxPrice) };
 
-    let sortQuery = { createdAt: -1 };
+    let sortQuery = { storePriority: -1, createdAt: -1 };
     if (sort === 'price_asc') sortQuery = { 'pricing.day': 1 };
     if (sort === 'price_desc') sortQuery = { 'pricing.day': -1 };
     if (sort === 'rating') sortQuery = { rating: -1 };
     if (sort === 'trips') sortQuery = { trips: -1 };
+    if (sort === 'oldest') sortQuery = { createdAt: 1 };
+    if (sort === 'name_asc') sortQuery = { name: 1 };
+    if (sort === 'name_desc') sortQuery = { name: -1 };
 
     const page = parseInt(queryObj.page) || 1;
     const limit = parseInt(queryObj.limit) || 12;
@@ -63,7 +67,11 @@ class VehicleService {
     }
 
     const [vehicles, total] = await Promise.all([
-      Vehicle.find(filter).sort(sortQuery).skip(skip).limit(limit),
+      Vehicle.find(filter)
+        .populate('storeId', 'name slug logo rating location subscriptionPlan')
+        .sort(sortQuery)
+        .skip(skip)
+        .limit(limit),
       Vehicle.countDocuments(filter),
     ]);
 
@@ -78,7 +86,7 @@ class VehicleService {
   }
 
   async getVehicleById(id) {
-    return await Vehicle.findById(id);
+    return await Vehicle.findById(id).populate('storeId', 'name slug logo coverImage description rating reviewCount location contactPhone contactEmail subscriptionPlan');
   }
 
   async createVehicle(data) {
@@ -110,7 +118,7 @@ class VehicleService {
   }
 
   async addImages(id, files) {
-    const imageUrls = files.map((f) => `/uploads/${f.filename}`);
+    const imageUrls = files.map((f) => f.path);
     const vehicle = await Vehicle.findByIdAndUpdate(
       id,
       { $push: { images: { $each: imageUrls } } },

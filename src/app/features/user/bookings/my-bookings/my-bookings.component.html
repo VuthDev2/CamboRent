@@ -1,159 +1,349 @@
-<div class="min-h-full pb-24 font-sans bg-[#f8f9fa]">
-  <!-- Title -->
-  <div class="px-4 lg:px-12 pt-6 lg:pt-10 pb-2">
-    <h1 class="text-[22px] lg:text-[2.2rem] font-bold text-[#0f172a] tracking-tight">{{ 'LAYOUT.MY_BOOKINGS' | translate }}</h1>
-  </div>
+<div class="min-h-full pb-20 font-sans bg-[#f8faf9]">
 
-  <!-- Tabs -->
-  <div class="px-4 lg:px-12 flex gap-6 border-b border-gray-200 mt-2 overflow-x-auto hide-scrollbar">
-    @for (tab of tabs(); track tab.key) {
-      <button type="button" (click)="setFilter(tab.key)"
-              class="booking-tab-btn"
-              [class.active]="filter() === tab.key">
-        {{ 'BOOKING.' + tab.key.toUpperCase() | translate }}
-      </button>
-    }
-  </div>
-
-  <div class="px-4 lg:px-12 mt-6">
-    <h2 class="text-[16px] lg:text-[1.2rem] font-bold text-[#0f172a] mb-4">
-      @if(filter() === 'pending') { {{ 'BOOKING.UPCOMING' | translate }} }
-      @else if(filter() === 'confirmed') { {{ 'BOOKING.ONGOING' | translate }} }
-      @else if(filter() === 'completed') { {{ 'BOOKING.COMPLETED' | translate }} }
-      @else if(filter() === 'cancelled') { {{ 'BOOKING.CANCELED' | translate }} }
-      @else { {{ filter() | titlecase }} }
-      {{ 'LAYOUT.BOOKINGS' | translate }}
-    </h2>
-
-    @if (loadError()) {
-      <div class="bg-red-50 border border-red-100 rounded-xl p-8 text-center mt-4">
-        <span class="material-symbols-outlined text-3xl text-red-400 mb-2">error</span>
-        <p class="text-sm font-bold text-red-500 mb-4">{{ 'BOOKING.UNABLE_TO_LOAD' | translate }}</p>
-        <button type="button" (click)="loadBookings()" class="action-btn">
-          Retry Connection
-        </button>
+  <!-- ===== PAGE HEADER ===== -->
+  <div class="px-5 sm:px-8 lg:px-12 pt-7 pb-4 bg-white border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200/80 mb-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+          <span>Travel Hub & Reservations</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight leading-tight m-0">
+          {{ 'LAYOUT.MY_BOOKINGS' | translate }}
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-500 font-medium mt-1">
+          Review your reservation itinerary, download bilingual rental agreements, and connect with store partners.
+        </p>
       </div>
-    } @else if (loading()) {
+
+      <div class="flex items-center gap-2.5">
+        <a routerLink="/customer/explore" style="color: #ffffff !important;" class="px-4 py-2.5 rounded-xl bg-[#0B3D20] hover:bg-[#166534] text-white text-xs sm:text-sm font-bold shadow-sm transition-all flex items-center gap-2">
+          <span class="material-symbols-outlined text-[18px]">add_circle</span>
+          <span>Book New Vehicle</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 mt-6">
+
+    <!-- ===== KEY SUMMARY METRIC TILES ===== -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+      @for (st of stats; track st.label) {
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs hover:shadow-xs transition-shadow flex items-center justify-between">
+          <div>
+            <p class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">{{ st.label }}</p>
+            <p class="text-xl sm:text-2xl font-black text-slate-900 leading-none">{{ st.value }}</p>
+            @if (st.sub) {
+              <p class="text-[11px] font-semibold text-emerald-600 mt-1">{{ st.sub }}</p>
+            }
+          </div>
+          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center flex-shrink-0" [style.background-color]="st.color + '18'">
+            <span class="material-symbols-outlined text-[22px] sm:text-[26px]" [style.color]="st.color">{{ st.icon }}</span>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- ===== FILTER TABS ===== -->
+    <div class="bg-white rounded-2xl p-1.5 sm:p-2 border border-slate-200/80 shadow-2xs mb-6 overflow-x-auto hide-scrollbar flex items-center gap-1.5 sm:gap-2">
+      @for (tab of tabs(); track tab.key) {
+        <button
+          type="button"
+          (click)="setFilter(tab.key)"
+          class="px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 whitespace-nowrap transition-all duration-200 flex-shrink-0"
+          [class]="filter() === tab.key ? 'bg-[#0B3D20] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'"
+        >
+          <span>{{ tab.label }}</span>
+          <span
+            class="px-2 py-0.5 rounded-full text-[11px] font-extrabold"
+            [class]="filter() === tab.key ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'"
+          >
+            {{ getCount(tab.key) }}
+          </span>
+        </button>
+      }
+    </div>
+
+    <!-- ===== LOADING STATE ===== -->
+    @if (loading()) {
       <div class="flex flex-col gap-4">
         @for (i of [1, 2, 3]; track i) {
-          <div class="booking-card flex gap-4 p-4">
-            <div class="w-[100px] h-[70px] shimmer-light flex-shrink-0"></div>
-            <div class="flex-1 space-y-2">
-              <div class="h-4 w-1/3 rounded shimmer-light"></div>
-              <div class="h-5 w-2/3 rounded shimmer-light"></div>
-              <div class="h-3 w-1/2 rounded shimmer-light"></div>
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/70 shadow-2xs animate-pulse">
+            <div class="flex flex-col md:flex-row gap-6">
+              <div class="w-full md:w-56 h-36 bg-slate-200 rounded-xl"></div>
+              <div class="flex-1 space-y-3">
+                <div class="h-4 bg-slate-200 rounded w-1/4"></div>
+                <div class="h-6 bg-slate-200 rounded w-2/3"></div>
+                <div class="h-4 bg-slate-200 rounded w-1/2"></div>
+                <div class="h-8 bg-slate-100 rounded w-full"></div>
+              </div>
             </div>
           </div>
         }
       </div>
+    } @else if (loadError()) {
+      <!-- ===== ERROR STATE ===== -->
+      <div class="bg-rose-50 border border-rose-200 rounded-2xl p-8 text-center my-6">
+        <div class="w-14 h-14 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3">
+          <span class="material-symbols-outlined text-[28px]">cloud_off</span>
+        </div>
+        <h3 class="text-base font-bold text-rose-900">{{ 'BOOKING.UNABLE_TO_LOAD' | translate }}</h3>
+        <p class="text-xs text-rose-600 mt-1 mb-4">We were unable to synchronize your reservation itinerary from the cloud servers.</p>
+        <button type="button" (click)="loadBookings()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-all shadow-xs inline-flex items-center gap-2">
+          <span class="material-symbols-outlined text-[16px]">sync</span>
+          <span>Retry Connection</span>
+        </button>
+      </div>
     } @else if (filteredBookings().length === 0) {
-      <div class="text-center py-12">
-        <span class="material-symbols-outlined text-4xl text-gray-300 mb-2">receipt_long</span>
-        <h3 class="text-lg font-bold text-slate-800">{{ 'BOOKING.NO_BOOKINGS' | translate }}</h3>
-        <p class="text-sm text-gray-500 mt-1">{{ 'BOOKING.NO_RESERVATIONS' | translate }}</p>
+      <!-- ===== EMPTY STATE ===== -->
+      <div class="bg-white rounded-3xl p-10 sm:p-14 text-center border border-slate-200/80 shadow-2xs my-4">
+        <div class="w-16 h-16 sm:w-20 sm:h-20 bg-emerald-50 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-emerald-100 text-[#0B3D20]">
+          <span class="material-symbols-outlined text-[36px] sm:text-[44px]">receipt_long</span>
+        </div>
+        <h3 class="text-lg sm:text-xl font-bold text-slate-900">
+          No {{ filter() === 'all' ? '' : (filter() | titlecase) }} Reservations Found
+        </h3>
+        <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1.5 leading-relaxed">
+          {{ filter() === 'all' 
+              ? 'You have not reserved any vehicles yet. Discover our verified Cambodia fleet featuring cars, SUVs, EVs, and scooters.' 
+              : 'There are currently no bookings matching this status filter in your itinerary.' }}
+        </p>
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <a routerLink="/customer/explore" class="px-5 py-3 rounded-xl bg-[#0B3D20] hover:bg-[#166534] text-white text-xs sm:text-sm font-bold shadow-sm transition-all flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">search</span>
+            <span>Explore Cambodia Fleet</span>
+          </a>
+          <a routerLink="/stores" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition-colors flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] text-emerald-700">storefront</span>
+            <span>View Partner Stores</span>
+          </a>
+        </div>
       </div>
     } @else {
-      <!-- Bookings List -->
+      <!-- ===== BOOKINGS LIST ===== -->
       <div class="flex flex-col gap-4">
         @for (booking of filteredBookings(); track booking._id) {
-          <div class="booking-card">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-md transition-all duration-200 overflow-hidden">
             
-            <!-- Mobile & Desktop Layout -->
-            <div class="flex flex-col">
-              
-              <!-- Top Row: Status & Booking ID -->
-              <div class="flex justify-between items-center mb-2.5">
-                <span class="status-pill {{booking.status.toLowerCase()}}">
-                  @if(booking.status === 'pending') { {{ 'BOOKING.PENDING' | translate }} }
-                  @else if(booking.status === 'confirmed') { {{ 'BOOKING.CONFIRMED' | translate }} }
-                  @else if(booking.status === 'completed') { {{ 'BOOKING.COMPLETED' | translate }} }
-                  @else if(booking.status === 'cancelled') { {{ 'BOOKING.CANCELED' | translate }} }
-                  @else { {{booking.status}} }
+            <!-- Top Metadata Strip -->
+            <div class="bg-slate-50/80 px-4 sm:px-6 py-3 border-b border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 flex-wrap">
+                <!-- Vehicle Type Badge -->
+                <span class="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-slate-200/70 text-slate-700">
+                  {{ getVehicleType(booking.vehicleId) }}
                 </span>
-                <span class="text-[11px] text-gray-500 font-medium">{{ 'BOOKING.BOOKING_ID' | translate }} #CRB{{ booking._id.substring(booking._id.length - 5) | uppercase }}</span>
+
+                <!-- Partner Store Link -->
+                @if (getStoreSlug(booking)) {
+                  <a [routerLink]="['/stores', getStoreSlug(booking)]" class="inline-flex items-center gap-1 font-bold text-slate-700 hover:text-emerald-700 transition-colors">
+                    <span class="material-symbols-outlined text-[15px] text-emerald-600">storefront</span>
+                    <span>{{ getStoreName(booking) }}</span>
+                  </a>
+                } @else {
+                  <span class="inline-flex items-center gap-1 font-semibold text-slate-600">
+                    <span class="material-symbols-outlined text-[15px] text-emerald-600">storefront</span>
+                    <span>{{ getStoreName(booking) }}</span>
+                  </span>
+                }
               </div>
 
-              <!-- Middle Row: Image & Core Details -->
-              <div class="flex items-center gap-3 mb-2.5">
-                <!-- Image -->
-                <div class="w-[130px] h-[75px] shrink-0 flex justify-center items-center relative" [routerLink]="['/customer/explore', getVehicleIdStr(booking.vehicleId)]">
-                  <img [src]="getVehicleImage(booking.vehicleId) || '/assets/images/default-car.png'" 
-                       class="w-full h-full object-contain mix-blend-multiply scale-[1.4] origin-center" alt="Vehicle" style="filter: contrast(1.15) brightness(1.05);">
+              <!-- Booking Reference ID & Status -->
+              <div class="flex items-center gap-3">
+                <button
+                  type="button"
+                  (click)="copyBookingId(booking._id)"
+                  class="font-mono text-[11px] font-bold text-slate-500 hover:text-slate-800 transition-colors flex items-center gap-1 cursor-pointer bg-white px-2 py-0.5 rounded border border-slate-200/70"
+                  [title]="'Click to copy booking ID'"
+                >
+                  <span class="material-symbols-outlined text-[13px]">{{ copiedId() === booking._id ? 'check' : 'content_copy' }}</span>
+                  <span>#CRB{{ booking._id.substring(booking._id.length - 6) | uppercase }}</span>
+                  @if (copiedId() === booking._id) {
+                    <span class="text-[10px] text-emerald-600 font-sans font-bold">Copied!</span>
+                  }
+                </button>
+
+                <!-- Status Badge -->
+                <span
+                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"
+                  [class]="booking.status === 'confirmed' ? 'bg-emerald-100/80 text-emerald-800 border border-emerald-300' :
+                           booking.status === 'pending' ? 'bg-amber-100 text-amber-800 border border-amber-300' :
+                           booking.status === 'completed' ? 'bg-slate-100 text-slate-700 border border-slate-300' :
+                           'bg-rose-100 text-rose-700 border border-rose-300'"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full"
+                    [class]="booking.status === 'confirmed' ? 'bg-emerald-600 animate-pulse' :
+                             booking.status === 'pending' ? 'bg-amber-600' :
+                             booking.status === 'completed' ? 'bg-slate-500' : 'bg-rose-600'"
+                  ></span>
+                  <span>{{ booking.status === 'confirmed' ? 'Active Trip' : (booking.status | titlecase) }}</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Main Content Grid -->
+            <div class="p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              
+              <!-- Left Details with Image -->
+              <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5 flex-1 min-w-0">
+                <!-- Vehicle Thumbnail -->
+                <div
+                  [routerLink]="['/customer/explore', getVehicleIdStr(booking.vehicleId)]"
+                  class="w-full sm:w-44 h-32 sm:h-28 rounded-xl bg-slate-100 overflow-hidden relative flex-shrink-0 cursor-pointer group flex items-center justify-center p-2"
+                >
+                  <img
+                    [src]="getVehicleImage(booking.vehicleId)"
+                    [alt]="getVehicleName(booking.vehicleId)"
+                    class="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                    loading="lazy"
+                  />
+                  <span class="absolute bottom-1.5 right-1.5 bg-black/60 backdrop-blur-xs text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
+                    Inspect
+                  </span>
                 </div>
-                
-                <!-- Title & Specs -->
+
+                <!-- Info Block -->
                 <div class="flex-1 min-w-0">
-                  <h3 class="font-bold text-[#0f172a] text-[15px] leading-tight mb-1 truncate" [routerLink]="['/customer/explore', getVehicleIdStr(booking.vehicleId)]">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                      {{ rentalLabel(booking) }}
+                    </span>
+                  </div>
+
+                  <h3
+                    [routerLink]="['/customer/explore', getVehicleIdStr(booking.vehicleId)]"
+                    class="text-base sm:text-lg font-bold text-slate-900 truncate hover:text-emerald-800 transition-colors cursor-pointer m-0 leading-tight"
+                  >
                     {{ getVehicleName(booking.vehicleId) }}
                   </h3>
-                  <div class="flex flex-col gap-0.5">
-                    <div class="icon-text !text-[11px]">
-                      <span class="material-symbols-outlined !text-[14px]">settings</span>
-                      <span>{{ getVehicleMeta(booking.vehicleId) || 'Automatic • Petrol' }}</span>
+
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 mt-1.5">
+                    @if (getVehicleMeta(booking.vehicleId)) {
+                      <span class="flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[15px] text-slate-400">directions_car</span>
+                        <span>{{ getVehicleMeta(booking.vehicleId) }}</span>
+                      </span>
+                    }
+                    <span class="flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[15px] text-slate-400">location_on</span>
+                      <span>{{ getStoreLocation(booking) }}</span>
+                    </span>
+                  </div>
+
+                  <!-- Trip Itinerary Schedule Bar -->
+                  <div class="mt-3 bg-slate-50 rounded-xl p-2.5 border border-slate-200/60 flex flex-wrap items-center gap-3 text-xs text-slate-700">
+                    <div class="flex items-center gap-1.5">
+                      <span class="material-symbols-outlined text-[16px] text-emerald-600">calendar_month</span>
+                      <span class="font-bold">Pickup:</span>
+                      <span>{{ booking.startDate | date: 'mediumDate' }}</span>
                     </div>
-                    <div class="icon-text !text-[11px]">
-                      <span class="material-symbols-outlined !text-[14px]">person</span>
-                      <span>5 {{ 'DASHBOARD.SEATS' | translate }}</span>
+                    <span class="text-slate-300 font-bold hidden sm:inline">→</span>
+                    <div class="flex items-center gap-1.5">
+                      <span class="material-symbols-outlined text-[16px] text-slate-500">flag</span>
+                      <span class="font-bold">Return:</span>
+                      <span>{{ booking.endDate | date: 'mediumDate' }}</span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <!-- Dates & Location -->
-              <div class="flex flex-col gap-1 mb-2.5">
-                <div class="icon-text dark !text-[12px]">
-                  <span class="material-symbols-outlined !text-[16px]">calendar_month</span>
-                  <span>{{ booking.startDate | date: 'MMM dd, yyyy' }} - {{ booking.endDate | date: 'MMM dd, yyyy' }}</span>
+              <!-- Right Price & Actions -->
+              <div class="flex flex-row lg:flex-col items-center lg:items-end justify-between border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-100 gap-3">
+                <div class="text-left lg:text-right">
+                  <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Total Investment</div>
+                  <div class="text-xl sm:text-2xl font-black text-[#0B3D20] leading-tight">
+                    ${{ booking.totalPrice | number: '1.2-2' }}
+                  </div>
+                  <div class="text-[11px] font-semibold text-emerald-600">
+                    ≈ {{ toKhr(booking.totalPrice) }}
+                  </div>
+                  <div class="mt-1">
+                    <span
+                      class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wide inline-block"
+                      [class]="booking.paymentStatus === 'paid' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'"
+                    >
+                      Payment: {{ booking.paymentStatus }}
+                    </span>
+                  </div>
                 </div>
-                <div class="icon-text dark !text-[12px]">
-                  <span class="material-symbols-outlined !text-[16px]">location_on</span>
-                  <span>{{ getVehicleLocation(booking.vehicleId) || 'Phnom Penh' }}</span>
-                </div>
-              </div>
 
-              <!-- Required Documents Notice -->
-              @if (booking.status === 'pending' || booking.status === 'confirmed') {
-                <div class="flex items-start gap-2 bg-slate-50 p-2.5 rounded-lg border border-slate-200 mb-2.5">
-                  <span class="material-symbols-outlined text-slate-400 text-[16px] mt-0.5">badge</span>
-                  <p class="text-[12px] text-slate-600 leading-tight m-0">
-                    <span class="font-semibold text-slate-700">Pickup Requirement:</span> Please bring your ID card and driver's license to the store.
-                  </p>
-                </div>
-              }
+                <!-- Action Button Cluster -->
+                <div class="flex items-center gap-2 flex-wrap justify-end">
+                  <!-- Agreement Download -->
+                  <a
+                    [href]="getAgreementUrl(booking._id)"
+                    target="_blank"
+                    class="px-3 py-2 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-blue-700 text-xs font-bold transition-colors flex items-center gap-1 shadow-2xs"
+                    title="Download Official Bilingual Rental Agreement"
+                  >
+                    <span class="material-symbols-outlined text-[16px]">description</span>
+                    <span class="hidden sm:inline">Agreement</span>
+                  </a>
 
-              <!-- Bottom Row: Price & Action -->
-              <div class="flex items-center justify-between mt-1 pt-2 border-t border-gray-100">
-                <div class="flex items-center gap-2">
-                  <span class="text-[14px] font-bold text-[#0f172a]">{{ 'BOOKING.TOTAL' | translate }}:</span>
-                  <span class="text-[15px] font-bold text-[#064022]">${{ booking.totalPrice | number:'1.2-2' }}</span>
-                </div>
-                
-                <div>
-                  <button type="button" [routerLink]="['/customer/explore', getVehicleIdStr(booking.vehicleId)]" class="action-btn !py-1 !px-3 !text-[12px]">
-                    {{ 'DASHBOARD.VIEW_DETAILS' | translate }} <span class="material-symbols-outlined !text-[14px]">chevron_right</span>
+                  <!-- View Vehicle Details -->
+                  <button
+                    type="button"
+                    [routerLink]="['/customer/explore', getVehicleIdStr(booking.vehicleId)]"
+                    class="px-3.5 py-2 rounded-xl bg-[#0B3D20] hover:bg-[#166534] text-white text-xs font-bold transition-all shadow-2xs flex items-center gap-1"
+                  >
+                    <span>View Vehicle</span>
+                    <span class="material-symbols-outlined text-[15px]">chevron_right</span>
                   </button>
+
+                  <!-- Cancel Button (if pending) -->
+                  @if (booking.status === 'pending') {
+                    <button
+                      type="button"
+                      (click)="cancel(booking._id)"
+                      class="px-2.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold transition-colors"
+                      title="Cancel this reservation"
+                    >
+                      Cancel
+                    </button>
+                  }
                 </div>
               </div>
 
             </div>
+
           </div>
         }
       </div>
     }
 
-    <!-- Need Help Section -->
-    <div class="need-help-card">
-      <div class="headset-icon-wrapper">
-        <span class="material-symbols-outlined">support_agent</span>
+    <!-- ===== ENTERPRISE VIP CARE & ROADSIDE BANNER ===== -->
+    <div class="mt-8 bg-gradient-to-r from-slate-900 via-[#0B3D20] to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+      <div class="absolute -right-8 -bottom-8 w-48 h-48 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center text-emerald-400 flex-shrink-0 border border-white/10">
+            <span class="material-symbols-outlined text-[28px]">support_agent</span>
+          </div>
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-1">
+              <span>Cambo Rent VIP Guarantee</span>
+            </div>
+            <h4 class="text-base sm:text-lg font-bold text-white m-0">24/7 Roadside Assistance & Concierge</h4>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl leading-relaxed">
+              Facing issues with your trip or vehicle? Our emergency response team covers Phnom Penh, Siem Reap, and Sihanoukville highway networks.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 flex-shrink-0">
+          <a href="tel:+85523999888" style="color: #0f172a !important;" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold transition-colors flex items-center gap-2 shadow-sm">
+            <span class="material-symbols-outlined text-[16px] text-emerald-700">call</span>
+            <span style="color: #0f172a !important;">+855 23 999 888</span>
+          </a>
+          <a href="https://t.me" target="_blank" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold transition-colors flex items-center gap-2">
+            <span class="material-symbols-outlined text-[16px]">send</span>
+            <span>Telegram Support</span>
+          </a>
+        </div>
       </div>
-      <div class="flex-1 pr-2">
-        <h4 class="font-bold text-[#0f172a] text-[15px]">{{ 'BOOKING.NEED_HELP' | translate }}</h4>
-        <p class="text-[12px] text-[#64748b] mt-0.5 leading-snug">{{ 'BOOKING.SUPPORT_DESC' | translate }}</p>
-      </div>
-      <button type="button" class="action-btn">
-        {{ 'BOOKING.CONTACT_SUPPORT' | translate }} <span class="material-symbols-outlined">arrow_forward</span>
-      </button>
     </div>
 
   </div>
+
 </div>

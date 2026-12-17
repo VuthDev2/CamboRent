@@ -1,150 +1,18 @@
 /* ============================================================
-   MY BOOKINGS — Light mobile-first design
+   MY BOOKINGS — Enterprise Dashboard
    ============================================================ */
 
 :host {
   display: block;
   width: 100%;
-  background: #f8f9fa;
+  background: #f8faf9;
   min-height: 100%;
-}
-
-.booking-tab-btn {
-  padding: 0.75rem 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: #64748b;
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
-  cursor: pointer;
-  transition: all 0.2s;
-  white-space: nowrap;
-}
-
-.booking-tab-btn.active {
-  color: #064022;
-  border-bottom-color: #064022;
-  font-weight: 700;
-}
-
-.booking-card {
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 4px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
-  border: 1px solid #f1f5f9;
-}
-
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px 10px;
-  border-radius: 99px;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.status-pill.confirmed { background: #e8f5e9; color: #1b5e20; }
-.status-pill.pending { background: #fff8e1; color: #d84315; }
-.status-pill.completed { background: #f1f5f9; color: #475569; }
-.status-pill.cancelled { background: #fef2f2; color: #dc2626; }
-
-.icon-text {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #64748b;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.icon-text .material-symbols-outlined {
-  font-size: 16px;
-  color: #94a3b8;
-}
-
-.icon-text.dark {
-  color: #0f172a;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.icon-text.dark .material-symbols-outlined {
-  color: #0f172a;
-}
-
-.action-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 8px 14px;
-  border: 1px solid #e2e8f0;
-  border-radius: 99px;
-  background: #ffffff;
-  color: #0f172a;
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background 0.2s;
-}
-
-.action-btn:hover {
-  background: #f8fafc;
-}
-
-.action-btn .material-symbols-outlined {
-  font-size: 16px;
-}
-
-.need-help-card {
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 16px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 16px;
-  margin-bottom: 32px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
-  border: 1px solid #f1f5f9;
-}
-
-.headset-icon-wrapper {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: #e8f5e9;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.headset-icon-wrapper .material-symbols-outlined {
-  font-size: 24px;
-  color: #064022;
-}
-
-.shimmer-light {
-  background: linear-gradient(90deg, #f0f0f0 25%, #f8f8f8 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  border-radius: 8px;
 }
 
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
 }
 .hide-scrollbar {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
-}
-
-@keyframes shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

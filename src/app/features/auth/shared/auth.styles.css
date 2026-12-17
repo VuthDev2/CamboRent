@@ -522,6 +522,12 @@
   height: 18px;
 }
 
+/* Invisible layer: Google renders its button here, our styled button triggers it. */
+#googleBtn {
+  display: flex;
+  justify-content: center;
+}
+
 /* ── Links ── */
 .auth-link {
   font-size: 0.9rem;

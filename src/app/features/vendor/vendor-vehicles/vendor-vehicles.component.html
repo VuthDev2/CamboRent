@@ -1,0 +1,520 @@
+<div class="veh-page">
+  <div class="veh-container">
+    <v-page-header title="LAYOUT.VEHICLES" description="VENDOR.VEH.SUBTITLE">
+      <button type="button" class="v-btn v-btn-primary" (click)="openAddModal()">
+        <span class="material-symbols-outlined" style="font-size: 18px" aria-hidden="true">add</span>
+        <span class="hidden sm:inline">{{ 'VENDOR.VEH.ADD' | translate }}</span>
+      </button>
+    </v-page-header>
+
+    <!-- Filters -->
+    <div class="veh-filters">
+      <div class="veh-search">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input
+          type="text"
+          class="v-input"
+          [placeholder]="'VENDOR.VEH.SEARCH_PLACEHOLDER' | translate"
+          [ngModel]="searchInput()"
+          (ngModelChange)="searchInput.set($event); onSearch(searchInput())"
+          [ngModelOptions]="{ standalone: true }"
+          [attr.aria-label]="'VENDOR.VEH.SEARCH_PLACEHOLDER' | translate"
+        />
+      </div>
+
+      <div class="veh-select">
+        <select
+          [(ngModel)]="selectedType"
+          (change)="onFilterChange()"
+          [ngModelOptions]="{ standalone: true }"
+          [attr.aria-label]="'VENDOR.VEH.TYPE_ALL' | translate"
+        >
+          <option value="">{{ 'VENDOR.VEH.TYPE_ALL' | translate }}</option>
+          @for (t of vehicleTypes; track t) {
+            <option [value]="t">{{ t }}</option>
+          }
+        </select>
+        <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+      </div>
+
+      <div class="veh-select">
+        <select
+          [(ngModel)]="selectedAvailability"
+          (change)="onFilterChange()"
+          [ngModelOptions]="{ standalone: true }"
+          [attr.aria-label]="'VENDOR.VEH.STATUS_ALL' | translate"
+        >
+          @for (s of statusOptions; track s.value) {
+            <option [value]="s.value">{{ s.labelKey | translate }}</option>
+          }
+        </select>
+        <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+      </div>
+
+      <div class="veh-select">
+        <select
+          [(ngModel)]="selectedSort"
+          (change)="onFilterChange()"
+          [ngModelOptions]="{ standalone: true }"
+          [attr.aria-label]="'VENDOR.VEH.SORT_NEWEST' | translate"
+        >
+          @for (s of sortOptions; track s.value) {
+            <option [value]="s.value">{{ s.labelKey | translate }}</option>
+          }
+        </select>
+        <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+      </div>
+
+      @if (hasFilters()) {
+        <button type="button" class="veh-clear" (click)="resetFilters()">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          {{ 'VENDOR.VEH.CLEAR' | translate }}
+        </button>
+      }
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+      <v-stat-card label="VENDOR.VEH.STAT_TOTAL" [value]="stats().total" icon="directions_car" [loading]="loading()" />
+      <v-stat-card label="VENDOR.VEH.AVAILABLE" [value]="stats().available" icon="check_circle" [loading]="loading()" />
+      <v-stat-card label="VENDOR.VEH.RENTED" [value]="stats().rented" icon="key" [loading]="loading()" />
+      <v-stat-card label="VENDOR.VEH.STAT_TYPES" [value]="stats().types" icon="category" [loading]="loading()" />
+    </div>
+
+    <!-- Bulk actions -->
+    @if (selectedVehicles().size > 0) {
+      <div class="v-card veh-bulk" role="region" [attr.aria-label]="'VENDOR.VEH.SELECTED' | translate">
+        <p class="veh-bulk-label v-tabular">
+          {{ selectedVehicles().size }} {{ 'VENDOR.VEH.SELECTED' | translate }}
+        </p>
+        <div class="veh-bulk-actions">
+          <button type="button" class="v-btn v-btn-secondary" (click)="deselectAll()">
+            {{ 'VENDOR.VEH.DESELECT_ALL' | translate }}
+          </button>
+          <button type="button" class="v-btn v-btn-danger" (click)="deleteSelected()">
+            <span class="material-symbols-outlined" style="font-size: 16px" aria-hidden="true">delete</span>
+            {{ 'VENDOR.VEH.DELETE_SELECTED' | translate }}
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (loading()) {
+      <div class="veh-grid" aria-busy="true">
+        @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
+          <div class="v-card veh-skel-card">
+            <div class="veh-skel-media"></div>
+            <div class="veh-skel-body">
+              <div class="veh-skel-line" style="width: 70%"></div>
+              <div class="veh-skel-line" style="width: 45%; height: 11px"></div>
+              <div class="flex gap-2">
+                <div class="veh-skel-line" style="width: 64px; height: 26px"></div>
+                <div class="veh-skel-line" style="width: 64px; height: 26px"></div>
+                <div class="veh-skel-line" style="width: 64px; height: 26px"></div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (error()) {
+      <div class="v-card p-10 text-center">
+        <span class="material-symbols-outlined" style="font-size: 32px; color: var(--v-danger-fg)" aria-hidden="true">error</span>
+        <h2 class="text-[17px] font-bold mt-2 mb-1" style="color: var(--v-text)">{{ 'VENDOR.VEH.ERROR_TITLE' | translate }}</h2>
+        <p class="text-[13px] mt-0 mb-5" style="color: var(--v-text-muted)">{{ 'VENDOR.VEH.ERROR_DESC' | translate }}</p>
+        <button type="button" class="v-btn v-btn-primary" (click)="loadVehicles()">{{ 'VENDOR.COMMON.RETRY' | translate }}</button>
+      </div>
+    } @else if (vehicles().length === 0) {
+      <div class="v-card">
+        @if (hasFilters()) {
+          <v-empty-state
+            icon="search_off"
+            title="VENDOR.VEH.EMPTY_FILTERED"
+            description="VENDOR.VEH.EMPTY_FILTERED_DESC"
+          />
+        } @else {
+          <v-empty-state
+            icon="directions_car_off"
+            title="VENDOR.VEH.EMPTY"
+            description="VENDOR.VEH.EMPTY_DESC"
+          >
+            <button type="button" class="v-btn v-btn-primary" (click)="openAddModal()">
+              <span class="material-symbols-outlined" style="font-size: 18px" aria-hidden="true">add</span>
+              {{ 'VENDOR.VEH.ADD' | translate }}
+            </button>
+          </v-empty-state>
+        }
+      </div>
+    } @else {
+      <div class="veh-grid">
+        @for (vehicle of vehicles(); track vehicle._id) {
+          <article class="v-card veh-card" [class.is-selected]="isSelected(vehicle._id)">
+            <div class="veh-media">
+              @if (imageSrc(vehicle)) {
+                <img class="veh-img" [src]="imageSrc(vehicle)" [alt]="vehicle.name" loading="lazy" />
+              } @else {
+                <div class="veh-noimg" aria-hidden="true">
+                  <span class="material-symbols-outlined">{{ vehicleIcon(vehicle) }}</span>
+                </div>
+              }
+
+              <span
+                class="veh-badge"
+                [ngClass]="vehicle.available ? 'is-available' : 'is-rented'"
+              >
+                <span class="veh-dot"></span>
+                {{ (vehicle.available ? 'VENDOR.VEH.AVAILABLE' : 'VENDOR.VEH.RENTED') | translate }}
+              </span>
+
+              <div class="veh-check" [class.is-on]="isSelected(vehicle._id)">
+                <label
+                  class="veh-check-label"
+                  [class.is-on]="isSelected(vehicle._id)"
+                  (click)="$event.stopPropagation()"
+                >
+                  <input
+                    type="checkbox"
+                    [checked]="isSelected(vehicle._id)"
+                    (change)="toggleSelect(vehicle._id)"
+                    [attr.aria-label]="'VENDOR.VEH.SELECT' | translate"
+                  />
+                  @if (isSelected(vehicle._id)) {
+                    <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                  }
+                </label>
+              </div>
+
+              <button
+                type="button"
+                class="veh-menu-btn"
+                (click)="toggleQuickMenu(vehicle._id); $event.stopPropagation()"
+                [attr.aria-label]="'VENDOR.VEH.ACTIONS' | translate"
+                [attr.aria-expanded]="showQuickMenu() === vehicle._id"
+                aria-haspopup="menu"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">more_vert</span>
+              </button>
+
+              @if (showQuickMenu() === vehicle._id) {
+                <div class="veh-menu" role="menu" (click)="$event.stopPropagation()">
+                  <button type="button" class="veh-menu-item" role="menuitem" (click)="openEditModal(vehicle); closeQuickMenu()">
+                    <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                    {{ 'VENDOR.VEH.EDIT' | translate }}
+                  </button>
+                  <button type="button" class="veh-menu-item" role="menuitem" (click)="toggleAvailability(vehicle); closeQuickMenu()">
+                    <span class="material-symbols-outlined" aria-hidden="true">{{ vehicle.available ? 'block' : 'check_circle' }}</span>
+                    {{ (vehicle.available ? 'VENDOR.VEH.MARK_UNAVAILABLE' : 'VENDOR.VEH.MARK_AVAILABLE') | translate }}
+                  </button>
+                  <div class="veh-menu-sep"></div>
+                  <button type="button" class="veh-menu-item is-danger" role="menuitem" (click)="openDeleteConfirm(vehicle); closeQuickMenu()">
+                    <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                    {{ 'VENDOR.VEH.DELETE' | translate }}
+                  </button>
+                </div>
+              }
+            </div>
+
+            <div class="veh-body">
+              <div class="veh-title-row">
+                <div class="veh-name">
+                  <h3 [title]="vehicle.name">{{ vehicle.name }}</h3>
+                  <p>{{ vehicle.brand }} · {{ vehicle.model }}</p>
+                </div>
+                <div class="veh-price v-tabular">
+                  <span class="veh-price-value">${{ vehicle.pricing?.day }}</span>
+                  <span class="veh-price-unit">/{{ 'VENDOR.VEH.PER_DAY' | translate }}</span>
+                </div>
+              </div>
+
+              <div class="veh-specs">
+                <span class="veh-spec">
+                  <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+                  {{ vehicle.transmission === 'Automatic' ? ('VENDOR.VEH.AUTO' | translate) : ('VENDOR.VEH.MANUAL' | translate) }}
+                </span>
+                <span class="veh-spec">
+                  <span class="material-symbols-outlined" aria-hidden="true">local_gas_station</span>
+                  {{ vehicle.fuel }}
+                </span>
+                <span class="veh-spec">
+                  <span class="material-symbols-outlined" aria-hidden="true">event_seat</span>
+                  {{ vehicle.seats }} {{ 'VENDOR.VEH.SEATS' | translate }}
+                </span>
+              </div>
+
+              <div class="veh-location">
+                <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+                {{ vehicle.location }}
+              </div>
+
+              <div class="veh-actions">
+                <button type="button" class="v-btn v-btn-secondary flex-1" (click)="openEditModal(vehicle)">
+                  <span class="material-symbols-outlined" style="font-size: 15px" aria-hidden="true">edit</span>
+                  {{ 'VENDOR.VEH.EDIT' | translate }}
+                </button>
+                <button
+                  type="button"
+                  class="v-btn v-btn-danger"
+                  (click)="openDeleteConfirm(vehicle)"
+                  [attr.aria-label]="'VENDOR.VEH.DELETE' | translate"
+                >
+                  <span class="material-symbols-outlined" style="font-size: 16px" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      @if (totalPages() > 1) {
+        <div class="veh-pagination">
+          <p class="veh-page-info v-tabular">
+            {{ 'VENDOR.VEH.SHOWING' | translate }}
+            {{ (currentPage() - 1) * 12 + 1 }}–{{ Math.min(currentPage() * 12, totalVehicles()) }}
+            {{ 'VENDOR.VEH.OF' | translate }} {{ totalVehicles() }} {{ 'VENDOR.VEH.VEHICLES_WORD' | translate }}
+          </p>
+          <div class="veh-page-btns">
+            <button
+              type="button"
+              class="veh-page-btn"
+              (click)="goToPage(currentPage() - 1)"
+              [disabled]="currentPage() <= 1"
+              [attr.aria-label]="'VENDOR.VEH.PREV_PAGE' | translate"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+            </button>
+            @for (p of paginationPages; track p) {
+              @if (p === '...') {
+                <span class="veh-page-ellipsis">...</span>
+              } @else {
+                <button
+                  type="button"
+                  class="veh-page-btn v-tabular"
+                  [class.is-current]="p === currentPage()"
+                  (click)="goToPage(p)"
+                  [attr.aria-label]="'VENDOR.VEH.PAGE' | translate"
+                  [attr.aria-current]="p === currentPage() ? 'page' : null"
+                >
+                  {{ p }}
+                </button>
+              }
+            }
+            <button
+              type="button"
+              class="veh-page-btn"
+              (click)="goToPage(currentPage() + 1)"
+              [disabled]="currentPage() >= totalPages()"
+              [attr.aria-label]="'VENDOR.VEH.NEXT_PAGE' | translate"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  <!-- Quick menu backdrop -->
+  @if (showQuickMenu()) {
+    <div class="fixed inset-0" style="z-index: 45" (click)="closeQuickMenu()"></div>
+  }
+
+  <!-- Delete confirmation -->
+  @if (showDeleteConfirm(); as target) {
+    <div class="veh-overlay" (click)="showDeleteConfirm.set(null)" role="presentation">
+      <div class="v-card veh-modal veh-modal-delete" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="veh-modal-icon" aria-hidden="true">
+          <span class="material-symbols-outlined">delete_forever</span>
+        </div>
+        <h3 class="veh-modal-title">{{ 'VENDOR.VEH.DELETE_TITLE' | translate }}</h3>
+        <p class="veh-modal-text">
+          {{ 'VENDOR.VEH.DELETE_DESC' | translate }}
+          <strong>{{ target.name }}</strong>.
+          {{ 'VENDOR.VEH.DELETE_WARN' | translate }}
+        </p>
+        @if (imageSrc(target)) {
+          <div class="veh-delete-img">
+            <img [src]="imageSrc(target)" [alt]="target.name" />
+          </div>
+        }
+        <div class="veh-modal-actions">
+          <button type="button" class="v-btn v-btn-secondary" (click)="showDeleteConfirm.set(null)">
+            {{ 'VENDOR.COMMON.CANCEL' | translate }}
+          </button>
+          <button type="button" class="v-btn" style="background: var(--v-danger-fg); color: #fff" (click)="confirmDelete()">
+            <span class="material-symbols-outlined" style="font-size: 17px" aria-hidden="true">delete</span>
+            {{ 'VENDOR.VEH.DELETE' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Add / edit modal -->
+  @if (showModal()) {
+    <div class="veh-overlay" (click)="showModal.set(false)" role="presentation">
+      <div class="veh-modal veh-modal-form" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="veh-form-head">
+          <div>
+            <h2 class="veh-form-title">{{ (editingVehicleId() ? 'VENDOR.VEH.EDIT_TITLE' : 'VENDOR.VEH.ADD_TITLE') | translate }}</h2>
+            <p class="veh-form-sub">{{ (editingVehicleId() ? 'VENDOR.VEH.EDIT_SUB' : 'VENDOR.VEH.ADD_SUB') | translate }}</p>
+          </div>
+          <button
+            type="button"
+            class="veh-close-btn"
+            (click)="showModal.set(false)"
+            [attr.aria-label]="'VENDOR.COMMON.CLOSE' | translate"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()">
+          <div class="veh-form-grid">
+            <div class="veh-field">
+              <label class="v-label" for="veh-name">{{ 'VENDOR.VEH.FIELD_NAME' | translate }}</label>
+              <input id="veh-name" type="text" class="v-input" formControlName="name" [placeholder]="'VENDOR.VEH.PH_NAME' | translate" />
+            </div>
+            <div class="veh-field">
+              <label class="v-label" for="veh-brand">{{ 'VENDOR.VEH.FIELD_BRAND' | translate }}</label>
+              <input id="veh-brand" type="text" class="v-input" formControlName="brand" [placeholder]="'VENDOR.VEH.PH_BRAND' | translate" />
+            </div>
+          </div>
+
+          <div class="veh-form-grid-3">
+            <div class="veh-field">
+              <label class="v-label" for="veh-model">{{ 'VENDOR.VEH.FIELD_MODEL' | translate }}</label>
+              <input id="veh-model" type="text" class="v-input" formControlName="model" [placeholder]="'VENDOR.VEH.PH_MODEL' | translate" />
+            </div>
+            <div class="veh-field">
+              <label class="v-label" for="veh-year">{{ 'VENDOR.VEH.FIELD_YEAR' | translate }}</label>
+              <input id="veh-year" type="number" class="v-input" formControlName="year" />
+            </div>
+            <div class="veh-field">
+              <label class="v-label" for="veh-seats">{{ 'VENDOR.VEH.FIELD_SEATS' | translate }}</label>
+              <input id="veh-seats" type="number" min="1" class="v-input" formControlName="seats" />
+            </div>
+          </div>
+
+          <div class="veh-form-grid-3">
+            <div class="veh-field">
+              <label class="v-label" for="veh-type">{{ 'VENDOR.VEH.FIELD_TYPE' | translate }}</label>
+              <select id="veh-type" class="v-input" formControlName="type">
+                @for (t of vehicleTypes; track t) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+            </div>
+            <div class="veh-field">
+              <label class="v-label" for="veh-fuel">{{ 'VENDOR.VEH.FIELD_FUEL' | translate }}</label>
+              <select id="veh-fuel" class="v-input" formControlName="fuel">
+                @for (f of fuelTypes; track f) {
+                  <option [value]="f">{{ f }}</option>
+                }
+              </select>
+            </div>
+            <div class="veh-field">
+              <label class="v-label" for="veh-transmission">{{ 'VENDOR.VEH.FIELD_TRANSMISSION' | translate }}</label>
+              <select id="veh-transmission" class="v-input" formControlName="transmission">
+                <option value="Automatic">{{ 'VENDOR.VEH.AUTO' | translate }}</option>
+                <option value="Manual">{{ 'VENDOR.VEH.MANUAL' | translate }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="veh-form-grid">
+            <div class="veh-field">
+              <label class="v-label" for="veh-location">{{ 'VENDOR.VEH.FIELD_LOCATION' | translate }}</label>
+              <select id="veh-location" class="v-input" formControlName="location">
+                @for (loc of locations; track loc) {
+                  <option [value]="loc">{{ loc }}</option>
+                }
+              </select>
+            </div>
+            <div class="veh-field">
+              <span class="v-label" id="veh-photo-label">{{ 'VENDOR.VEH.FIELD_PHOTO' | translate }}</span>
+              <input
+                type="file"
+                accept="image/*"
+                (change)="onImageSelected($event)"
+                #imageInput
+                hidden
+              />
+              @if (form.get('imageUrl')?.value; as imgUrl) {
+                <div class="veh-upload-preview">
+                  <img [src]="imgUrl" [alt]="'VENDOR.VEH.PHOTO_ALT' | translate" />
+                  <button type="button" class="veh-upload-change" (click)="imageInput.click()">
+                    {{ 'VENDOR.VEH.PHOTO_CHANGE' | translate }}
+                  </button>
+                  <button
+                    type="button"
+                    class="veh-upload-remove"
+                    (click)="removeImage()"
+                    [attr.aria-label]="'VENDOR.VEH.PHOTO_REMOVE' | translate"
+                    [attr.title]="'VENDOR.VEH.PHOTO_REMOVE' | translate"
+                  >
+                    <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                  </button>
+                </div>
+              } @else {
+                <button
+                  type="button"
+                  class="veh-upload"
+                  (click)="imageInput.click()"
+                  [disabled]="uploadingImage()"
+                  aria-labelledby="veh-photo-label"
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">cloud_upload</span>
+                  <span class="veh-upload-main">
+                    {{ (uploadingImage() ? 'VENDOR.VEH.PHOTO_PROCESSING' : 'VENDOR.VEH.PHOTO_UPLOAD') | translate }}
+                  </span>
+                  <span class="veh-upload-hint">{{ 'VENDOR.VEH.PHOTO_HINT' | translate }}</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="veh-pricing">
+            <p class="veh-pricing-title">{{ 'VENDOR.VEH.PRICING_TITLE' | translate }}</p>
+            <div class="veh-pricing-grid" formGroupName="pricing">
+              @for (p of pricingFields; track p.key) {
+                <div class="veh-field">
+                  <label class="veh-price-label" [for]="'veh-price-' + p.key">{{ p.labelKey | translate }}</label>
+                  <div class="veh-price-wrap">
+                    <span aria-hidden="true">$</span>
+                    <input
+                      [id]="'veh-price-' + p.key"
+                      type="number"
+                      min="0"
+                      class="v-input"
+                      [formControlName]="p.key"
+                    />
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="veh-field" style="margin-bottom: 16px">
+            <label class="v-label" for="veh-description">{{ 'VENDOR.VEH.FIELD_DESCRIPTION' | translate }}</label>
+            <textarea
+              id="veh-description"
+              class="v-input"
+              formControlName="description"
+              rows="3"
+              [placeholder]="'VENDOR.VEH.PH_DESCRIPTION' | translate"
+            ></textarea>
+          </div>
+
+          <div class="veh-modal-actions" style="border-top: 1px solid var(--v-border); padding-top: 16px">
+            <button type="button" class="v-btn v-btn-secondary" (click)="showModal.set(false)">
+              {{ 'VENDOR.COMMON.CANCEL' | translate }}
+            </button>
+            <button type="submit" class="v-btn v-btn-primary" [disabled]="form.invalid || uploadingImage()">
+              <span class="material-symbols-outlined" style="font-size: 17px" aria-hidden="true">{{ editingVehicleId() ? 'save' : 'add_circle' }}</span>
+              {{ (editingVehicleId() ? 'VENDOR.VEH.UPDATE' : 'VENDOR.VEH.SAVE_NEW') | translate }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

@@ -169,4 +169,13 @@ export class PaymentService {
   confirmPayway(tranId: string) {
     return this.http.post<{ paid: boolean }>(`${API}/payments/payway/confirm`, { tranId });
   }
+
+  /** Stripe Checkout */
+  createStripeCheckoutSession(bookingId: string, paymentType: 'full' | 'deposit' = 'full') {
+    return this.http.post<{ id: string, url: string }>(`${API}/payments/stripe/create-checkout-session`, { bookingId, paymentType });
+  }
+
+  confirmStripe(sessionId: string) {
+    return this.http.post<{ paid: boolean }>(`${API}/payments/stripe/confirm`, { sessionId });
+  }
 }

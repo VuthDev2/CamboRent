@@ -5,7 +5,8 @@ export type RentalType = 'hour' | 'day' | 'week' | 'month' | 'year';
 export interface Booking {
   _id: string;
   userId: string | { _id: string; name: string; email: string; phone: string };
-  vehicleId: string | { _id: string; name: string; brand: string; images: string[]; pricing: any };
+  vehicleId: string | { _id: string; name: string; brand: string; model?: string; year?: number; type?: string; location?: string; images: string[]; pricing: any };
+  storeId?: string | { _id: string; name: string; slug?: string; logo?: string; address?: string; phone?: string; rating?: number };
   startDate: string;
   endDate: string;
   rentalType: RentalType;

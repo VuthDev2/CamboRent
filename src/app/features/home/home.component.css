@@ -1129,3 +1129,124 @@
     padding: 32px 24px;
   }
 }
+
+/* Top Stores Showcase */
+.top-stores-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  margin-top: 40px;
+}
+
+.top-store-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-edge);
+  border-radius: 20px;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+.top-store-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+  border-color: var(--color-primary-light);
+}
+
+.store-cover-mini {
+  height: 120px;
+  position: relative;
+  background: linear-gradient(135deg, var(--color-edge-deep), var(--color-surface));
+}
+
+.store-cover-mini img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cover-placeholder-mini {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+  opacity: 0.8;
+}
+
+.store-logo-mini {
+  position: absolute;
+  bottom: -24px;
+  left: 20px;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: var(--color-surface);
+  padding: 4px;
+  border: 1px solid var(--color-edge);
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.store-logo-mini img {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.logo-text-mini {
+  width: 100%;
+  height: 100%;
+  background: var(--color-primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 1.5rem;
+  border-radius: 8px;
+}
+
+.store-info-mini {
+  padding: 36px 20px 20px;
+}
+
+.store-info-mini h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-on-surface);
+  margin: 0 0 8px 0;
+}
+
+.store-rating-mini {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #f59e0b;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+
+.store-rating-mini span:last-child {
+  color: var(--color-on-surface);
+  opacity: 0.6;
+}
+
+.store-rating-mini .star-icon {
+  font-size: 1rem;
+}
+
+.store-location-mini {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-on-surface);
+  opacity: 0.7;
+  font-size: 0.85rem;
+}
+
+.store-location-mini .material-symbols-outlined {
+  font-size: 1rem;
+}

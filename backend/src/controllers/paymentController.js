@@ -1,6 +1,9 @@
 const Payment = require('../models/Payment');
 const Booking = require('../models/Booking');
 const { sendBookingConfirmationEmail } = require('../utils/emailService');
+const telegramService = require('../services/telegramService');
+const ledgerService = require('../services/ledgerService');
+const BookingEvent = require('../models/BookingEvent');
 const {
   buildPurchase,
   requestKhqr,
@@ -80,6 +83,18 @@ const createPayment = async (req, res, next) => {
       booking.amountPaid = newAmountPaid;
       booking.balanceDue = balanceDue;
 
+      // Record money movement once (safe to retry).
+      await ledgerService.recordPayment(booking, payment);
+      await BookingEvent.create({
+        bookingId: booking._id,
+        action: 'payment',
+        from: booking.status,
+        to: newBookingStatus,
+        actorId: booking.userId?._id || payment.userId,
+        actorRole: 'customer',
+        meta: { paymentId: payment._id, amount: payment.amount },
+      }).catch(() => {});
+
       const user = booking.userId;
       const vehicle = booking.vehicleId;
       await sendBookingConfirmationEmail(
@@ -87,6 +102,14 @@ const createPayment = async (req, res, next) => {
         user.name,
         { ...booking.toObject(), vehicle }
       );
+
+      // Telegram alert
+      telegramService.notifyPaymentSuccess({
+        payment,
+        booking,
+        vehicle,
+        user
+      }).catch(() => {});
     }
 
     res.status(201).json({ payment });
@@ -98,7 +121,12 @@ const createPayment = async (req, res, next) => {
 // GET /api/payments (admin: all | customer: own)
 const getPayments = async (req, res, next) => {
   try {
-    const filter = req.user.role === 'admin' ? {} : { userId: req.user._id };
+    let filter = req.user.role === 'admin' ? {} : { userId: req.user._id };
+    if (req.user.role === 'store_owner' && req.user.storeId) {
+      const storeBookings = await Booking.find({ storeId: req.user.storeId }).select('_id');
+      const storeBookingIds = storeBookings.map((b) => b._id);
+      filter = { bookingId: { $in: storeBookingIds } };
+    }
 
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 20;
@@ -186,6 +214,22 @@ const markPaid = async (tranId) => {
     .populate('vehicleId')
     .populate('userId', 'name email');
 
+  // Idempotent ledger write: the payment key stops double entries.
+  if (booking) {
+    await ledgerService.recordPayment(booking, payment).catch((err) => {
+      console.error('[ledger] payment entry failed:', err.message);
+    });
+    await BookingEvent.create({
+      bookingId: booking._id,
+      action: 'payment',
+      from: existingBooking.status,
+      to: booking.status,
+      actorId: payment.userId,
+      actorRole: 'customer',
+      meta: { paymentId: payment._id, amount: payment.amount },
+    }).catch(() => {});
+  }
+
   if (booking?.userId?.email) {
     try {
       await sendBookingConfirmationEmail(booking.userId.email, booking.userId.name, {
@@ -196,6 +240,17 @@ const markPaid = async (tranId) => {
       // Confirmation email is best-effort; never block payment reconciliation.
     }
   }
+
+  // Telegram alert for ABA PayWay / card reconciliation
+  if (booking) {
+    telegramService.notifyPaymentSuccess({
+      payment,
+      booking,
+      vehicle: booking.vehicleId,
+      user: booking.userId,
+    }).catch(() => {});
+  }
+
   return { payment, booking };
 };
 
@@ -418,6 +473,107 @@ const markPaywayPaid = async (req, res, next) => {
   }
 };
 
+// POST /api/payments/stripe/create-checkout-session
+const createStripeCheckoutSession = async (req, res, next) => {
+  try {
+    const { bookingId, paymentType = 'full' } = req.body;
+
+    const booking = await Booking.findById(bookingId)
+      .populate('vehicleId', 'name storeId')
+      .populate('userId', 'name email phone');
+      
+    if (!booking) return res.status(404).json({ message: 'Booking not found.' });
+
+    if (booking.userId._id.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Access denied.' });
+    }
+    if (booking.paymentStatus === 'paid') {
+      return res.status(400).json({ message: 'Booking is already paid.' });
+    }
+
+    const amountToCharge = paymentType === 'deposit' ? booking.totalPrice / 2 : booking.totalPrice;
+    
+    const Store = require('../models/Store');
+    const store = await Store.findById(booking.vehicleId.storeId);
+    
+    if (!store || !store.stripeAccountId || !store.stripeChargesEnabled) {
+      return res.status(400).json({ message: 'This vendor cannot accept payments via Stripe yet.' });
+    }
+
+    const frontend = (process.env.FRONTEND_URL || 'http://localhost:4200').trim();
+    const amountCents = Math.round(amountToCharge * 100);
+    const commissionRate = store.commissionRate || 10;
+    const applicationFeeCents = Math.round(amountCents * (commissionRate / 100));
+
+    const tranId = `cs_${Date.now()}`;
+    await Payment.findOneAndUpdate(
+      { bookingId, status: 'pending' },
+      {
+        bookingId,
+        userId: req.user._id,
+        amount: amountToCharge,
+        method: 'Stripe',
+        status: 'pending',
+        paymentType,
+        transactionId: tranId,
+      },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    );
+
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ['card'],
+      line_items: [
+        {
+          price_data: {
+            currency: 'usd',
+            product_data: { name: booking.vehicleId?.name || 'Vehicle Rental' },
+            unit_amount: amountCents,
+          },
+          quantity: 1,
+        },
+      ],
+      payment_intent_data: {
+        application_fee_amount: applicationFeeCents,
+        transfer_data: { destination: store.stripeAccountId },
+      },
+      mode: 'payment',
+      success_url: `${frontend}/payment/return?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${frontend}/customer/bookings`,
+      client_reference_id: bookingId,
+      customer_email: booking.userId.email,
+      metadata: { bookingId: booking._id.toString(), paymentType, tranId }
+    });
+
+    await Payment.updateOne({ transactionId: tranId }, { transactionId: session.id });
+    res.json({ id: session.id, url: session.url });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// POST /api/payments/stripe/confirm
+const confirmStripeTransaction = async (req, res, next) => {
+  try {
+    const { sessionId } = req.body;
+    if (!sessionId) return res.status(400).json({ message: 'sessionId is required.' });
+
+    const payment = await Payment.findOne({ transactionId: sessionId });
+    if (!payment) return res.status(404).json({ message: 'Payment not found.' });
+
+    if (payment.status === 'succeeded') return res.json({ paid: true });
+
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+    if (session.payment_status === 'paid') {
+      await markPaid(sessionId);
+      return res.json({ paid: true });
+    }
+
+    res.json({ paid: false });
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = {
   createPayment,
   getPayments,
@@ -426,4 +582,6 @@ module.exports = {
   markPaywayPaid,
   paywayCallback,
   confirmPaywayTransaction,
+  createStripeCheckoutSession,
+  confirmStripeTransaction,
 };

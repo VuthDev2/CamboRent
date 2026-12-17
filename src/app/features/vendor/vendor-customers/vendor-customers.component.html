@@ -1,0 +1,506 @@
+<div class="renters-container">
+  <!-- ==================== HEADER ==================== -->
+  <div class="page-header">
+    <div>
+      <div class="header-badge">
+        <span class="material-symbols-outlined" style="font-size: 14px">storefront</span>
+        Store Client Directory
+      </div>
+      <h1 class="header-title">Renters & Customers</h1>
+      <p class="header-subtitle">
+        Directory of clients who have rented from your fleet. Review trip counts, lifetime spend, and coordinate key pickup or contact.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <button (click)="exportCSV()" class="btn-secondary" title="Export current list to CSV">
+        <span class="material-symbols-outlined" style="font-size: 18px">download</span>
+        Export CSV
+      </button>
+
+      <a routerLink="/vendor/bookings" class="btn-primary">
+        <span class="material-symbols-outlined" style="font-size: 18px">receipt_long</span>
+        Fleet Bookings
+      </a>
+    </div>
+  </div>
+
+  <!-- ==================== STATS ROW ==================== -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <span class="material-symbols-outlined">group</span>
+      </div>
+      <div>
+        <p class="stat-label">Total Renters</p>
+        <p class="stat-value">{{ stats().totalRenters }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon purple">
+        <span class="material-symbols-outlined">sync</span>
+      </div>
+      <div>
+        <p class="stat-label">Repeat Renters</p>
+        <p class="stat-value">{{ stats().repeatRenters }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon blue">
+        <span class="material-symbols-outlined">payments</span>
+      </div>
+      <div>
+        <p class="stat-label">Fleet Revenue</p>
+        <p class="stat-value">{{ stats().totalRevenue | currency:'USD':'symbol':'1.0-0' }}</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon amber">
+        <span class="material-symbols-outlined">analytics</span>
+      </div>
+      <div>
+        <p class="stat-label">Avg. Spend / Client</p>
+        <p class="stat-value">{{ stats().avgSpend | currency:'USD':'symbol':'1.0-0' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FILTER BAR ==================== -->
+  <div class="filter-bar">
+    <!-- Search Input -->
+    <div class="search-wrapper">
+      <span class="material-symbols-outlined search-icon">search</span>
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search renters by name, email, phone, vehicle..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="onSearch($event)"
+      />
+    </div>
+
+    <!-- Segment Tabs -->
+    <div class="filter-segments">
+      <button
+        class="segment-btn"
+        [class.active]="segmentFilter() === 'all'"
+        (click)="setSegment('all')"
+      >
+        All ({{ renters().length }})
+      </button>
+      <button
+        class="segment-btn"
+        [class.active]="segmentFilter() === 'repeat'"
+        (click)="setSegment('repeat')"
+      >
+        Repeat Renters
+      </button>
+      <button
+        class="segment-btn"
+        [class.active]="segmentFilter() === 'vip'"
+        (click)="setSegment('vip')"
+      >
+        VIP ($500+)
+      </button>
+      <button
+        class="segment-btn"
+        [class.active]="segmentFilter() === 'active'"
+        (click)="setSegment('active')"
+      >
+        Active Trips
+      </button>
+      <button
+        class="segment-btn"
+        [class.active]="segmentFilter() === 'first_time'"
+        (click)="setSegment('first_time')"
+      >
+        First-Time
+      </button>
+    </div>
+
+    <!-- Sort Options -->
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <select
+        class="sort-select"
+        [ngModel]="sortBy()"
+        (ngModelChange)="setSort($event)"
+      >
+        <option value="recent">Sort: Most Recent Trip</option>
+        <option value="spent_desc">Sort: Highest Spend</option>
+        <option value="trips_desc">Sort: Most Trips</option>
+        <option value="name_asc">Sort: Name (A-Z)</option>
+      </select>
+
+      @if (searchQuery() || segmentFilter() !== 'all' || sortBy() !== 'recent') {
+        <button (click)="clearFilters()" class="btn-secondary" style="padding: 8px 12px; font-size: 12px;">
+          <span class="material-symbols-outlined" style="font-size: 16px">close</span>
+          Clear
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- ==================== TABLE CARD ==================== -->
+  <div class="table-card">
+    @if (loading()) {
+      <div style="padding: 48px; text-align: center; color: #64748b;">
+        <span class="material-symbols-outlined" style="font-size: 36px; animation: spin 1.5s linear infinite; color: #1e3326;">progress_activity</span>
+        <p style="font-size: 14px; font-weight: 600; margin-top: 12px;">Loading store renters roster...</p>
+      </div>
+    } @else if (filteredRenters().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon-box">
+          <span class="material-symbols-outlined" style="font-size: 32px">person_search</span>
+        </div>
+        <h3 class="empty-title">
+          {{ searchQuery() || segmentFilter() !== 'all' ? 'No matching renters found' : 'No renters yet' }}
+        </h3>
+        <p class="empty-desc">
+          {{ searchQuery() || segmentFilter() !== 'all'
+            ? 'Try adjusting your search criteria or reset active segment filters.'
+            : 'When customers complete bookings for vehicles in your fleet, their rental history and contact info will appear here.'
+          }}
+        </p>
+        @if (searchQuery() || segmentFilter() !== 'all') {
+          <button (click)="clearFilters()" class="btn-secondary">
+            Reset Filters
+          </button>
+        } @else {
+          <a routerLink="/vendor/vehicles" class="btn-primary">
+            <span class="material-symbols-outlined" style="font-size: 18px">directions_car</span>
+            Manage Vehicle Fleet
+          </a>
+        }
+      </div>
+    } @else {
+      <table class="renters-table">
+        <thead>
+          <tr>
+            <th>Renter / Client</th>
+            <th>Direct Contact</th>
+            <th>Store Activity</th>
+            <th>Lifetime Spend</th>
+            <th>Last Rental</th>
+            <th style="text-align: right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (renter of paginatedRenters(); track renter._id) {
+            <tr>
+              <!-- Renter Info -->
+              <td>
+                <div class="renter-info">
+                  <div
+                    class="renter-avatar"
+                    [style.background]="getAvatarBg(renter.name)"
+                  >
+                    @if (renter.avatar) {
+                      <img [src]="renter.avatar" [alt]="renter.name" />
+                    } @else {
+                      {{ getInitials(renter.name) }}
+                    }
+                  </div>
+                  <div>
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                      <h4 class="renter-name" (click)="openRenterDrawer(renter)">
+                        {{ renter.name }}
+                      </h4>
+                      <span class="tier-badge" [ngClass]="getRenterTier(renter).badgeClass">
+                        <span class="material-symbols-outlined" style="font-size: 13px">{{ getRenterTier(renter).icon }}</span>
+                        {{ getRenterTier(renter).label }}
+                      </span>
+                    </div>
+                    <div class="renter-meta">
+                      <span class="renter-email">{{ renter.email }}</span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+
+              <!-- Contact -->
+              <td>
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                  @if (renter.phone && renter.phone !== 'N/A') {
+                    <a [href]="'tel:' + renter.phone" class="contact-item">
+                      <span class="material-symbols-outlined">call</span>
+                      {{ renter.phone }}
+                    </a>
+                  } @else {
+                    <span class="contact-item" style="color: #94a3b8;">
+                      <span class="material-symbols-outlined">phone_disabled</span>
+                      No phone
+                    </span>
+                  }
+                  <a [href]="'mailto:' + renter.email" class="contact-item">
+                    <span class="material-symbols-outlined">mail</span>
+                    {{ renter.email }}
+                  </a>
+                </div>
+              </td>
+
+              <!-- Rental Activity -->
+              <td>
+                <div class="trips-count">
+                  <span class="material-symbols-outlined" style="font-size: 16px; color: #1e3326;">key</span>
+                  {{ renter.stats?.totalBookings || 0 }} {{ (renter.stats?.totalBookings === 1) ? 'trip' : 'trips' }}
+                  @if ((renter.stats?.activeBookings || 0) > 0) {
+                    <span class="active-pill">
+                      <span class="pulse-dot"></span>
+                      Active Now
+                    </span>
+                  }
+                </div>
+                @if (renter.recentBookings && renter.recentBookings.length > 0) {
+                  <div class="vehicle-sub" title="Most recently rented vehicle from your store">
+                    <span class="material-symbols-outlined" style="font-size: 14px">directions_car</span>
+                    {{ renter.recentBookings[0].vehicleName }}
+                  </div>
+                }
+              </td>
+
+              <!-- Lifetime Spend -->
+              <td>
+                <span class="spend-amount">
+                  {{ (renter.stats?.totalSpent || 0) | currency:'USD':'symbol':'1.2-2' }}
+                </span>
+              </td>
+
+              <!-- Last Rental Date -->
+              <td>
+                <div style="font-size: 13px; font-weight: 600; color: #1e293b;">
+                  @if (renter.stats?.lastBookingDate) {
+                    {{ renter.stats.lastBookingDate | date:'MMM d, yyyy' }}
+                  } @else {
+                    {{ renter.createdAt | date:'MMM d, yyyy' }}
+                  }
+                </div>
+                <div style="font-size: 11px; color: #94a3b8;">
+                  Client since {{ renter.createdAt | date:'yyyy' }}
+                </div>
+              </td>
+
+              <!-- Actions -->
+              <td style="text-align: right;">
+                <div class="action-buttons" style="justify-content: flex-end;">
+                  <button
+                    class="btn-view-profile"
+                    (click)="openRenterDrawer(renter)"
+                    title="Open Renter Summary & Notes"
+                  >
+                    <span class="material-symbols-outlined" style="font-size: 16px">account_circle</span>
+                    Profile
+                  </button>
+
+                  <a
+                    routerLink="/vendor/messages"
+                    class="action-icon-btn"
+                    title="Send message to customer"
+                  >
+                    <span class="material-symbols-outlined" style="font-size: 16px">chat</span>
+                  </a>
+
+                  @if (renter.phone && renter.phone !== 'N/A') {
+                    <a
+                      [href]="'tel:' + renter.phone"
+                      class="action-icon-btn"
+                      title="Call customer"
+                    >
+                      <span class="material-symbols-outlined" style="font-size: 16px">call</span>
+                    </a>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <!-- Pagination Bar -->
+      <div class="pagination-bar">
+        <span class="pagination-info">
+          Showing <strong>{{ (currentPage() - 1) * pageSize + 1 }}</strong> to
+          <strong>{{ (currentPage() * pageSize > filteredRenters().length) ? filteredRenters().length : (currentPage() * pageSize) }}</strong>
+          of <strong>{{ filteredRenters().length }}</strong> renters
+        </span>
+
+        @if (totalPages() > 1) {
+          <div class="pagination-controls">
+            <button
+              class="page-btn"
+              [disabled]="currentPage() === 1"
+              (click)="goToPage(currentPage() - 1)"
+              title="Previous Page"
+            >
+              <span class="material-symbols-outlined" style="font-size: 18px">chevron_left</span>
+            </button>
+
+            @for (p of [].constructor(totalPages()); track $index) {
+              <button
+                class="page-btn"
+                [class.active]="currentPage() === ($index + 1)"
+                (click)="goToPage($index + 1)"
+              >
+                {{ $index + 1 }}
+              </button>
+            }
+
+            <button
+              class="page-btn"
+              [disabled]="currentPage() === totalPages()"
+              (click)="goToPage(currentPage() + 1)"
+              title="Next Page"
+            >
+              <span class="material-symbols-outlined" style="font-size: 18px">chevron_right</span>
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- ==================== RENTER CRM DRAWER ==================== -->
+  @if (selectedRenter(); as renter) {
+    <!-- Backdrop -->
+    <div class="drawer-backdrop" (click)="closeRenterDrawer()"></div>
+
+    <!-- Drawer Panel -->
+    <div class="drawer-panel">
+      <!-- Header -->
+      <div class="drawer-header">
+        <h3 class="drawer-title">Renter Overview</h3>
+        <button class="drawer-close" (click)="closeRenterDrawer()">
+          <span class="material-symbols-outlined" style="font-size: 18px">close</span>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="drawer-body">
+        <!-- Hero Details -->
+        <div class="renter-hero">
+          <div class="hero-avatar" [style.background]="getAvatarBg(renter.name)">
+            @if (renter.avatar) {
+              <img [src]="renter.avatar" [alt]="renter.name" />
+            } @else {
+              {{ getInitials(renter.name) }}
+            }
+          </div>
+          <h2 class="hero-name">{{ renter.name }}</h2>
+          <p class="hero-sub">{{ renter.email }}</p>
+
+          <span class="tier-badge" [ngClass]="getRenterTier(renter).badgeClass">
+            <span class="material-symbols-outlined" style="font-size: 14px">{{ getRenterTier(renter).icon }}</span>
+            {{ getRenterTier(renter).label }}
+          </span>
+
+          <div class="hero-actions">
+            @if (renter.phone && renter.phone !== 'N/A') {
+              <a [href]="'tel:' + renter.phone" class="hero-btn">
+                <span class="material-symbols-outlined" style="font-size: 16px">call</span>
+                Call
+              </a>
+            }
+            <a [href]="'mailto:' + renter.email" class="hero-btn">
+              <span class="material-symbols-outlined" style="font-size: 16px">mail</span>
+              Email
+            </a>
+            <a routerLink="/vendor/messages" (click)="closeRenterDrawer()" class="hero-btn">
+              <span class="material-symbols-outlined" style="font-size: 16px">chat</span>
+              Message
+            </a>
+          </div>
+        </div>
+
+        <!-- Metric Grid -->
+        <div class="drawer-metrics">
+          <div class="drawer-metric-box">
+            <p class="drawer-metric-label">Store Bookings</p>
+            <p class="drawer-metric-val">{{ renter.stats?.totalBookings || 0 }}</p>
+          </div>
+          <div class="drawer-metric-box">
+            <p class="drawer-metric-label">Lifetime Spend</p>
+            <p class="drawer-metric-val">{{ (renter.stats?.totalSpent || 0) | currency:'USD':'symbol':'1.0-0' }}</p>
+          </div>
+          <div class="drawer-metric-box">
+            <p class="drawer-metric-label">Active Rentals</p>
+            <p class="drawer-metric-val" style="color: #059669;">{{ renter.stats?.activeBookings || 0 }}</p>
+          </div>
+          <div class="drawer-metric-box">
+            <p class="drawer-metric-label">Completed</p>
+            <p class="drawer-metric-val">{{ renter.stats?.completedBookings || 0 }}</p>
+          </div>
+        </div>
+
+        <!-- Host Private Notes (Store CRM) -->
+        <div class="note-section">
+          <div class="note-header">
+            <span class="note-title">
+              <span class="material-symbols-outlined" style="font-size: 16px">edit_note</span>
+              Private Store Notes
+            </span>
+            @if (noteSaved()) {
+              <span class="note-toast">
+                <span class="material-symbols-outlined" style="font-size: 14px">check_circle</span>
+                Saved
+              </span>
+            }
+          </div>
+          <textarea
+            class="note-textarea"
+            rows="3"
+            placeholder="Add internal notes about this client (e.g. preferred pickup time, license notes, car cleanliness)..."
+            [ngModel]="hostNote()"
+            (ngModelChange)="hostNote.set($event)"
+          ></textarea>
+          <div class="note-footer">
+            <span style="font-size: 11px; color: #92400e;">Visible only to your store staff</span>
+            <button class="btn-save-note" (click)="saveHostNote()">Save Note</button>
+          </div>
+        </div>
+
+        <!-- Recent Rentals with This Store -->
+        <div>
+          <h4 class="section-heading">Rental History with Your Store</h4>
+          @if (renter.recentBookings && renter.recentBookings.length > 0) {
+            @for (booking of renter.recentBookings; track booking._id) {
+              <div class="history-card">
+                <div class="history-card-top">
+                  <span class="booking-code">#{{ booking.bookingCode }}</span>
+                  <span class="status-badge" [ngClass]="booking.status">
+                    {{ booking.status }}
+                  </span>
+                </div>
+                <div class="vehicle-row">
+                  @if (booking.vehicleImage) {
+                    <img [src]="booking.vehicleImage" [alt]="booking.vehicleName" class="vehicle-thumb" />
+                  } @else {
+                    <div class="vehicle-thumb" style="display: flex; align-items: center; justify-content: center;">
+                      <span class="material-symbols-outlined" style="font-size: 16px; color: #94a3b8;">directions_car</span>
+                    </div>
+                  }
+                  <div style="flex: 1; min-width: 0;">
+                    <p class="history-vehicle-name">{{ booking.vehicleName }}</p>
+                    <p class="history-dates">
+                      {{ booking.startDate | date:'MMM d' }} – {{ booking.endDate | date:'MMM d, yyyy' }}
+                    </p>
+                  </div>
+                  <div style="text-align: right; flex-shrink: 0;">
+                    <span style="font-size: 14px; font-weight: 800; color: #0f172a;">
+                      {{ booking.totalPrice | currency:'USD':'symbol':'1.0-0' }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            }
+          } @else {
+            <div style="padding: 20px; background: #f8fafc; border-radius: 12px; text-align: center; color: #94a3b8; font-size: 13px;">
+              No recent trip records found for this client.
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

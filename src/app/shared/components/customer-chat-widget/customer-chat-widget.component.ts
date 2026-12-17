@@ -87,6 +87,21 @@ import { Subscription } from 'rxjs';
       right: 24px;
       z-index: 9999;
     }
+    @media (max-width: 1023px) {
+      .chat-widget-container {
+        bottom: calc(4.75rem + 16px + env(safe-area-inset-bottom, 0px));
+        right: 16px;
+      }
+      .chat-bubble-btn {
+        width: 50px;
+        height: 50px;
+      }
+      .chat-window {
+        width: calc(100vw - 32px);
+        max-width: 360px;
+        height: min(480px, calc(100vh - 150px));
+      }
+    }
     .chat-bubble-btn {
       width: 56px;
       height: 56px;

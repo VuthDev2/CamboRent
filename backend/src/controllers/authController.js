@@ -81,6 +81,12 @@ const login = async (req, res, next) => {
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
 
+    const adminEmails = (process.env.ADMIN_EMAILS || '').toLowerCase().split(',').map(e => e.trim());
+    if (adminEmails.includes(user.email.toLowerCase()) && user.role !== 'admin') {
+      user.role = 'admin';
+      await user.save({ validateBeforeSave: false });
+    }
+
     if (!user.isActive) {
       return res.status(403).json({ message: 'Account is disabled.' });
     }
@@ -294,13 +300,23 @@ const googleLogin = async (req, res, next) => {
     }
 
     let user = await User.findOne({ email });
+    const adminEmails = (process.env.ADMIN_EMAILS || '').toLowerCase().split(',').map(e => e.trim());
+    const isAdminEmail = adminEmails.includes(email.toLowerCase());
 
     if (user) {
+      let modified = false;
       if (user.authProvider !== 'google') {
         user.googleId = googleId;
         user.authProvider = 'google';
         user.emailVerified = true;
         if (!user.avatar && picture) user.avatar = picture;
+        modified = true;
+      }
+      if (isAdminEmail && user.role !== 'admin') {
+        user.role = 'admin';
+        modified = true;
+      }
+      if (modified) {
         await user.save({ validateBeforeSave: false });
       }
     } else {
@@ -309,6 +325,7 @@ const googleLogin = async (req, res, next) => {
         email,
         googleId,
         authProvider: 'google',
+        role: isAdminEmail ? 'admin' : 'customer',
         emailVerified: true,
         avatar: picture || '',
       });

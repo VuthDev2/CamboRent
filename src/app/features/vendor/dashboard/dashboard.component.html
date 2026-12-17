@@ -1,0 +1,351 @@
+<div class="dash-page">
+  <div class="dash-container">
+    <!-- Page heading -->
+    <header class="dash-head">
+      <div class="min-w-0">
+        <p class="dash-hello">{{ greeting() }}</p>
+        <h1 class="dash-title">{{ 'LAYOUT.DASHBOARD' | translate }}</h1>
+        <p class="dash-date">{{ today | appDate: 'EEEE, d MMMM y' }}</p>
+      </div>
+
+      <button
+        type="button"
+        class="v-btn v-btn-secondary dash-refresh"
+        (click)="load()"
+        [attr.aria-label]="'VENDOR.DASH.REFRESH' | translate"
+        [attr.title]="'VENDOR.DASH.REFRESH' | translate"
+      >
+        <span class="material-symbols-outlined" style="font-size: 18px" aria-hidden="true">refresh</span>
+        <span class="hidden sm:inline">{{ 'VENDOR.DASH.REFRESH' | translate }}</span>
+      </button>
+    </header>
+
+    @if (loading()) {
+      <v-skeleton variant="card" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <v-stat-card label="VENDOR.DASH.STAT_EARNINGS" [loading]="true" />
+        <v-stat-card label="VENDOR.DASH.STAT_ACTIVE" [loading]="true" />
+        <v-stat-card label="VENDOR.DASH.STAT_UTILISATION" [loading]="true" />
+        <v-stat-card label="VENDOR.DASH.STAT_RATING" [loading]="true" />
+      </div>
+      <v-skeleton variant="table" />
+    } @else if (error()) {
+      <div class="v-card p-10 text-center">
+        <span class="material-symbols-outlined" style="font-size: 32px; color: var(--v-danger-fg)" aria-hidden="true">error</span>
+        <h2 class="text-[17px] font-bold mt-2 mb-1" style="color: var(--v-text)">{{ 'VENDOR.DASH.ERROR_TITLE' | translate }}</h2>
+        <p class="text-[13px] mt-0 mb-5" style="color: var(--v-text-muted)">{{ 'VENDOR.DASH.ERROR_DESC' | translate }}</p>
+        <button type="button" class="v-btn v-btn-primary" (click)="load()">{{ 'VENDOR.COMMON.RETRY' | translate }}</button>
+      </div>
+    } @else if (data(); as data) {
+      <!-- Store identity and setup progress -->
+      <section class="v-card overflow-hidden">
+        <div class="store-cover">
+          @if (data.store.coverImage) {
+            <img [src]="data.store.coverImage" [alt]="data.store.name" />
+          }
+        </div>
+
+        <div class="store-identity">
+          <div class="store-logo">
+            <div class="store-logo-inner" style="background: var(--v-brand-soft); color: var(--v-brand)">
+              @if (data.store.logo) {
+                <img [src]="data.store.logo" [alt]="data.store.name + ' logo'" />
+              } @else {
+                <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+              }
+            </div>
+          </div>
+
+          <div class="store-identity-text">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-[19px] leading-[26px] font-bold m-0 truncate" style="color: var(--v-text)">{{ data.store.name }}</h2>
+              <v-status-chip [status]="data.store.status" />
+            </div>
+            <p class="text-[12.5px] m-0 mt-1 flex items-center gap-1" style="color: var(--v-text-subtle)">
+              <span class="material-symbols-outlined" style="font-size: 14px" aria-hidden="true">location_on</span>
+              {{ data.store.location?.city || ('VENDOR.DASH.NO_CITY' | translate) }}
+            </p>
+          </div>
+
+          <div class="store-actions">
+            <a [routerLink]="['/store', data.store.slug]" class="v-btn v-btn-secondary" target="_blank" rel="noopener">
+              <span class="material-symbols-outlined" style="font-size: 18px" aria-hidden="true">open_in_new</span>
+              {{ 'VENDOR.DASH.VIEW_STORE' | translate }}
+            </a>
+            <a routerLink="/vendor/settings" class="v-btn v-btn-primary">
+              <span class="material-symbols-outlined" style="font-size: 18px" aria-hidden="true">edit</span>
+              {{ 'VENDOR.DASH.EDIT_PROFILE' | translate }}
+            </a>
+          </div>
+        </div>
+
+        @if (showSetup()) {
+          <div class="px-4 md:px-5 py-4" style="border-top: 1px solid var(--v-border)">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div>
+                <h2 class="text-[14px] font-semibold m-0" style="color: var(--v-text)">
+                  {{ 'VENDOR.DASH.SETUP_TITLE' | translate }}
+                </h2>
+                <p class="text-[12px] m-0 mt-0.5" style="color: var(--v-text-subtle)">
+                  {{ 'VENDOR.DASH.SETUP_DESC' | translate }}
+                </p>
+              </div>
+              <span class="text-[12px] font-semibold v-tabular" style="color: var(--v-text-muted)">
+                {{ setupDone() }}/{{ setupTotal() }}
+              </span>
+            </div>
+
+            <div class="h-1.5 rounded-full mt-3 overflow-hidden" style="background: var(--v-surface-3)" role="progressbar"
+              [attr.aria-valuenow]="setupPercent()" aria-valuemin="0" aria-valuemax="100">
+              <div class="h-full rounded-full" [style.width.%]="setupPercent()" style="background: var(--v-brand)"></div>
+            </div>
+
+            <div class="setup-list mt-3">
+              @for (step of data.setup; track step.id) {
+                <a [routerLink]="step.link" class="setup-step" [class.is-done]="step.done">
+                  <span class="material-symbols-outlined setup-check" aria-hidden="true">
+                    {{ step.done ? 'check_circle' : 'radio_button_unchecked' }}
+                  </span>
+                  <span class="min-w-0 truncate">{{ ('VENDOR.DASH.SETUP_' + step.id.toUpperCase()) | translate }}</span>
+                </a>
+              }
+            </div>
+          </div>
+        }
+      </section>
+
+      <!-- Needs your attention -->
+      <section class="v-card overflow-hidden">
+        <div class="px-5 py-3.5 flex items-center justify-between gap-2" style="border-bottom: 1px solid var(--v-border)">
+          <h2 class="dash-section-title">{{ 'VENDOR.DASH.ATTENTION_TITLE' | translate }}</h2>
+          @if (attention().length) {
+            <span class="attention-count-chip">{{ attention().length }}</span>
+          }
+        </div>
+
+        @if (attention().length) {
+          <div>
+            @for (item of attention(); track item.key) {
+              <a [routerLink]="item.link" class="attention-row">
+                <span class="attention-icon" [class.is-danger]="item.tone === 'danger'" [class.is-pending]="item.tone === 'pending'" aria-hidden="true">
+                  <span class="material-symbols-outlined">{{ item.icon }}</span>
+                </span>
+
+                <span class="min-w-0 flex-1">
+                  <span class="block text-[13.5px] font-semibold truncate" style="color: var(--v-text)">
+                    {{ item.key | translate }}
+                  </span>
+                  @if (item.key === 'VENDOR.DASH.ATTENTION_REQUESTS' && item.hint) {
+                    <span class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded text-[11px] font-semibold"
+                      style="background: var(--v-pending-bg); color: var(--v-pending-fg)">
+                      <span class="material-symbols-outlined" style="font-size: 13px" aria-hidden="true">timer</span>
+                      {{ countdown(item.hint) }}
+                    </span>
+                  }
+                </span>
+
+                <span class="attention-number" [class.is-danger]="item.tone === 'danger'" [class.is-pending]="item.tone === 'pending'">
+                  {{ item.count }}
+                </span>
+                <span class="material-symbols-outlined" style="font-size: 18px; color: var(--v-text-subtle)" aria-hidden="true">chevron_right</span>
+              </a>
+            }
+          </div>
+        } @else {
+          <div class="flex items-center gap-3 px-5 py-4">
+            <span class="attention-icon is-success" aria-hidden="true">
+              <span class="material-symbols-outlined">task_alt</span>
+            </span>
+            <span class="min-w-0">
+              <span class="block text-[13.5px] font-semibold" style="color: var(--v-text)">{{ 'VENDOR.DASH.ALL_CAUGHT_UP' | translate }}</span>
+              <span class="block text-[12px] mt-0.5" style="color: var(--v-text-subtle)">{{ 'VENDOR.DASH.NO_ATTENTION_DESC' | translate }}</span>
+            </span>
+          </div>
+        }
+      </section>
+
+      <!-- Period stats -->
+      <section>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <h2 class="dash-section-title">{{ 'VENDOR.DASH.THIS_PERIOD' | translate }}</h2>
+          <div class="dash-seg" role="group">
+            @for (option of periodOptions; track option.id) {
+              <button type="button" class="dash-seg-btn"
+                [class.is-active]="period() === option.id"
+                [attr.aria-pressed]="period() === option.id"
+                (click)="setPeriod(option.id)">
+                {{ ('VENDOR.DASH.' + option.key) | translate }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+          <v-stat-card label="VENDOR.DASH.STAT_EARNINGS" [value]="(data.stats.netEarnings | money)" hint="VENDOR.DASH.AFTER_COMMISSION"
+            icon="paid" [trend]="data.stats.earningsTrend" />
+          <v-stat-card label="VENDOR.DASH.STAT_ACTIVE" [value]="data.stats.activeRentals" icon="directions_car" />
+          <v-stat-card label="VENDOR.DASH.STAT_UTILISATION" [value]="data.stats.utilisation + '%'" icon="trending_up" />
+          <v-stat-card label="VENDOR.DASH.STAT_RATING" [value]="data.stats.rating" icon="star" />
+        </div>
+      </section>
+
+      <!-- Today's schedule and top vehicles -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <section class="v-card p-5 lg:col-span-2">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="dash-section-title">{{ 'VENDOR.DASH.TODAY_SCHEDULE' | translate }}</h2>
+            <a routerLink="/vendor/calendar" class="dash-link">{{ 'VENDOR.DASH.OPEN_CALENDAR' | translate }}</a>
+          </div>
+
+          @if (data.schedule.length) {
+            <div class="flex flex-col">
+              @for (item of data.schedule; track item.id) {
+                <div class="schedule-row">
+                  <span class="schedule-time v-tabular">{{ item.time | appDate: 'HH:mm' }}</span>
+                  <span class="schedule-dot" aria-hidden="true"
+                    [style.background]="item.type === 'overdue' ? 'var(--v-danger-fg)' : item.type === 'pickup' ? 'var(--v-brand)' : 'var(--v-upcoming-fg)'"></span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-[13.5px] font-semibold truncate" style="color: var(--v-text)">{{ item.vehicleName }}</span>
+                    <span class="block text-[12px] truncate" style="color: var(--v-text-subtle)">{{ item.customerName }}</span>
+                  </span>
+                  <span class="px-2 py-0.5 rounded text-[11px] font-semibold flex-shrink-0"
+                    [style.background]="item.type === 'overdue' ? 'var(--v-danger-bg)' : 'var(--v-surface-3)'"
+                    [style.color]="item.type === 'overdue' ? 'var(--v-danger-fg)' : 'var(--v-text-muted)'">
+                    {{ scheduleKey(item.type) | translate }}
+                  </span>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="dash-empty">
+              <span class="dash-empty-icon" aria-hidden="true"><span class="material-symbols-outlined">event_available</span></span>
+              <span class="min-w-0">
+                <span class="block text-[13.5px] font-semibold" style="color: var(--v-text)">{{ 'VENDOR.DASH.NO_SCHEDULE' | translate }}</span>
+                <span class="block text-[12px] mt-0.5" style="color: var(--v-text-subtle)">{{ 'VENDOR.DASH.NO_SCHEDULE_DESC' | translate }}</span>
+              </span>
+            </div>
+          }
+        </section>
+
+        <section class="v-card p-5">
+          <h2 class="dash-section-title mb-3">{{ 'VENDOR.DASH.TOP_VEHICLES' | translate }}</h2>
+
+          @if (data.topVehicles.length) {
+            <div class="flex flex-col gap-3.5">
+              @for (vehicle of data.topVehicles; track vehicle.id) {
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden"
+                    style="background: var(--v-surface-3); color: var(--v-text-subtle)">
+                    @if (vehicle.image) {
+                      <img [src]="vehicle.image" [alt]="vehicle.name" class="w-full h-full object-cover" />
+                    } @else {
+                      <span class="material-symbols-outlined" style="font-size: 18px" aria-hidden="true">directions_car</span>
+                    }
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-[13px] font-semibold m-0 truncate" style="color: var(--v-text)">{{ vehicle.name }}</p>
+                    <p class="text-[11.5px] m-0" style="color: var(--v-text-subtle)">
+                      {{ vehicle.trips }} {{ 'VENDOR.DASH.TRIPS' | translate }}
+                    </p>
+                  </div>
+                  <span class="text-[12.5px] font-semibold v-tabular" style="color: var(--v-text)">{{ vehicle.revenue | money }}</span>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="dash-empty">
+              <span class="dash-empty-icon" aria-hidden="true"><span class="material-symbols-outlined">directions_car</span></span>
+              <span class="min-w-0">
+                <span class="block text-[13.5px] font-semibold" style="color: var(--v-text)">{{ 'VENDOR.DASH.NO_VEHICLES' | translate }}</span>
+                <span class="block text-[12px] mt-0.5" style="color: var(--v-text-subtle)">{{ 'VENDOR.DASH.NO_VEHICLES_DESC' | translate }}</span>
+              </span>
+            </div>
+          }
+        </section>
+      </div>
+
+      <!-- Earnings -->
+      <section class="v-card p-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="dash-section-title">{{ 'VENDOR.DASH.EARNINGS_CHART' | translate }}</h2>
+            <p class="text-[12px] m-0 mt-0.5" style="color: var(--v-text-subtle)">{{ 'VENDOR.DASH.LAST_30_DAYS' | translate }}</p>
+          </div>
+          <div class="dash-seg" role="group">
+            @for (option of chartOptions; track option.id) {
+              <button type="button" class="dash-seg-btn"
+                [class.is-active]="chartMode() === option.id"
+                [attr.aria-pressed]="chartMode() === option.id"
+                (click)="setChartMode(option.id)">
+                {{ ('VENDOR.DASH.' + option.key) | translate }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="flex items-baseline gap-2 mt-4">
+          <span class="text-[26px] leading-[34px] font-bold v-tabular" style="color: var(--v-text)">{{ chartTotal() | money }}</span>
+          <span class="text-[12px]" style="color: var(--v-text-subtle)">{{ 'VENDOR.DASH.TOTAL_30_DAYS' | translate }}</span>
+        </div>
+
+        <div class="dash-chart mt-4">
+          <div class="dash-chart-grid" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="dash-chart-bars" role="img" [attr.aria-label]="'VENDOR.DASH.EARNINGS_CHART' | translate">
+            @for (point of data.earnings; track point.date) {
+              <div class="dash-bar"
+                [style.height]="barHeight(pointValue(point))"
+                [attr.title]="(pointValue(point) | money) + ' · ' + (point.date | appDate: 'd MMM')"></div>
+            }
+          </div>
+        </div>
+
+        <div class="dash-chart-axis">
+          <span>{{ data.earnings[0]?.date | appDate: 'd MMM' }}</span>
+          <span class="hidden sm:inline">{{ data.earnings[14]?.date | appDate: 'd MMM' }}</span>
+          <span>{{ data.earnings[29]?.date | appDate: 'd MMM' }}</span>
+        </div>
+      </section>
+
+      <!-- Recent bookings -->
+      <section class="v-card overflow-hidden">
+        <div class="px-5 pt-4 pb-3 flex items-center justify-between gap-2">
+          <h2 class="dash-section-title">{{ 'VENDOR.DASH.RECENT_BOOKINGS' | translate }}</h2>
+          <a routerLink="/vendor/bookings" class="dash-link">{{ 'VENDOR.COMMON.VIEW_ALL' | translate }}</a>
+        </div>
+
+        @if (data.recentBookings.length) {
+          <div class="dash-table-head hidden md:flex">
+            <span class="flex-1">{{ 'VENDOR.DASH.CUSTOMER' | translate }}</span>
+            <span class="w-36">{{ 'VENDOR.DASH.DATES' | translate }}</span>
+            <span class="w-24 text-right">{{ 'VENDOR.DASH.AMOUNT' | translate }}</span>
+            <span class="w-32 text-right">{{ 'VENDOR.DASH.STATUS' | translate }}</span>
+          </div>
+
+          <div>
+            @for (booking of data.recentBookings; track booking._id) {
+              <a routerLink="/vendor/bookings" class="dash-booking">
+                <span class="min-w-0 flex-1">
+                  <span class="block text-[13.5px] font-semibold truncate" style="color: var(--v-text)">{{ booking.customerName }}</span>
+                  <span class="block text-[11.5px] truncate" style="color: var(--v-text-subtle)">{{ booking.vehicleName }}</span>
+                </span>
+                <span class="text-[12px] v-tabular w-36 flex-shrink-0" style="color: var(--v-text-muted)">
+                  {{ booking.startDate | appDate: 'd MMM' }} – {{ booking.endDate | appDate: 'd MMM' }}
+                </span>
+                <span class="text-[12.5px] font-semibold v-tabular w-24 text-right flex-shrink-0" style="color: var(--v-text)">
+                  {{ booking.vendorAmount | money }}
+                </span>
+                <span class="w-32 flex-shrink-0 flex md:justify-end">
+                  <v-status-chip [status]="booking.status" />
+                </span>
+              </a>
+            }
+          </div>
+        } @else {
+          <v-empty-state icon="receipt_long" title="VENDOR.DASH.NO_BOOKINGS" description="VENDOR.DASH.NO_BOOKINGS_DESC" />
+        }
+      </section>
+    }
+  </div>
+</div>

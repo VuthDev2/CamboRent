@@ -14,9 +14,14 @@ const userRoutes = require('./routes/user.routes');
 const reportRoutes = require('./routes/report.routes');
 const promotionRoutes = require('./routes/promotion.routes');
 const settingsRoutes = require('./routes/settings.routes');
+const storeRoutes = require('./routes/store.routes');
+const vendorRoutes = require('./routes/vendor.routes');
 const adminRoutes = require('./routes/admin.routes');
 const notificationRoutes = require('./routes/notification.routes');
 const messageRoutes = require('./routes/message.routes');
+const uploadRoutes = require('./routes/upload.routes');
+const availabilityRoutes = require('./routes/availability.routes');
+const refundRoutes = require('./routes/refund.routes');
 const errorHandler = require('./middleware/errorHandler');
 const { authLimiter, apiLimiter } = require('./middleware/rateLimiter');
 
@@ -85,9 +90,14 @@ app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/reports', reportRoutes);
 app.use('/api/v1/promotions', promotionRoutes);
 app.use('/api/v1/settings', settingsRoutes);
+app.use('/api/v1/stores', storeRoutes);
+app.use('/api/v1/vendor', vendorRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/notifications', notificationRoutes);
 app.use('/api/v1/messages', messageRoutes);
+app.use('/api/v1/upload', uploadRoutes);
+app.use('/api/v1/availability', availabilityRoutes);
+app.use('/api/v1/refunds', refundRoutes);
 
 // Health check
 app.get('/api/v1/health', (req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));

@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal, OnInit } from '@angular/core';
-import { DatePipe, TitleCasePipe, UpperCasePipe, SlicePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PaymentService } from '../../../../core/services/payment.service';
@@ -25,7 +25,7 @@ export type PaymentFilter = 'all' | 'succeeded' | 'pending' | 'refunded' | 'fail
 @Component({
   selector: 'app-payment-history',
   standalone: true,
-  imports: [DatePipe, TitleCasePipe, UpperCasePipe, SlicePipe, TranslatePipe],
+  imports: [DatePipe, DecimalPipe, TranslatePipe],
   templateUrl: './payment-history.component.html',
   styleUrl: './payment-history.component.css',
 })
@@ -165,5 +165,9 @@ export class PaymentHistoryComponent implements OnInit {
 
   getStatusLabel(status: string): string {
     return STATUS_CONFIG[status]?.label || status;
+  }
+
+  toKhr(usd: number): string {
+    return Math.round((usd || 0) * 4100).toLocaleString('en-US') + ' ៛';
   }
 }

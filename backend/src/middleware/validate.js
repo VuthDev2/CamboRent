@@ -129,6 +129,37 @@ const updateBookingStatusRules = [
   handleValidation,
 ];
 
+const applyForStoreRules = [
+  body('name').trim().notEmpty().withMessage('Store name is required'),
+  body('description').optional().trim(),
+  body('contactInfo.phone').optional().trim(),
+  body('contactInfo.email').optional().isEmail().withMessage('Invalid contact email'),
+  body('contactInfo.website').optional().trim(),
+  body('location.address').optional().trim(),
+  body('location.city').optional().trim(),
+  body('bankDetails.accountName').optional().trim(),
+  body('bankDetails.accountNumber').optional().trim(),
+  body('bankDetails.bankName').optional().trim(),
+  body('agreedToTerms')
+    .custom((val) => val === true || val === 'true')
+    .withMessage('You must agree to the terms and conditions.'),
+  handleValidation,
+];
+
+const updateStoreRules = [
+  body('name').optional().trim().notEmpty().withMessage('Store name cannot be empty'),
+  body('description').optional({ checkFalsy: true }).trim(),
+  body('contactInfo.phone').optional({ checkFalsy: true }).trim(),
+  body('contactInfo.email').optional({ checkFalsy: true }).isEmail().withMessage('Invalid contact email'),
+  body('contactInfo.website').optional({ checkFalsy: true }).trim(),
+  body('location.address').optional({ checkFalsy: true }).trim(),
+  body('location.city').optional({ checkFalsy: true }).trim(),
+  body('bankDetails.accountName').optional({ checkFalsy: true }).trim(),
+  body('bankDetails.accountNumber').optional({ checkFalsy: true }).trim(),
+  body('bankDetails.bankName').optional({ checkFalsy: true }).trim(),
+  handleValidation,
+];
+
 module.exports = {
   registerRules,
   loginRules,
@@ -145,5 +176,7 @@ module.exports = {
   createPromotionRules,
   updateUserRules,
   updateBookingStatusRules,
+  applyForStoreRules,
+  updateStoreRules,
   mongoIdRule,
 };

@@ -60,10 +60,10 @@ export class ManagePaymentsComponent implements OnInit {
   readonly statCards = computed(() => {
     const s = this.stats();
     return [
-      { label: 'Total Revenue', icon: 'payments', bg: '#E7F5ED', color: '#1E7B4C', value: () => '$' + s.totalRevenue.toLocaleString() },
-      { label: 'Pending', icon: 'schedule', bg: '#FFF8E1', color: '#8A6D00', value: () => String(s.totalPending) },
-      { label: 'Refunded', icon: 'undo', bg: '#E3E2E2', color: '#49454F', value: () => String(s.totalRefunded) },
-      { label: 'Failed', icon: 'error', bg: '#FFDAD6', color: '#B3261E', value: () => String(s.totalFailed) },
+      { label: 'Total Revenue', icon: 'payments', bg: '#E7F5ED', color: '#1E7B4C', value: '$' + (s.totalRevenue || 0).toLocaleString() },
+      { label: 'Pending', icon: 'schedule', bg: '#FFF8E1', color: '#8A6D00', value: String(s.totalPending || 0) },
+      { label: 'Refunded', icon: 'undo', bg: '#E3E2E2', color: '#49454F', value: String(s.totalRefunded || 0) },
+      { label: 'Failed', icon: 'error', bg: '#FFDAD6', color: '#B3261E', value: String(s.totalFailed || 0) },
     ];
   });
 
@@ -75,7 +75,8 @@ export class ManagePaymentsComponent implements OnInit {
 
     return this.payments().filter((payment) => {
       const matchesStatus = status === 'all' || payment.status === status;
-      if (!query) return matchesStatus;
+      if (!matchesStatus) return false;
+      if (!query) return true;
 
       const searchable = [
         payment.transactionId,
@@ -89,11 +90,11 @@ export class ManagePaymentsComponent implements OnInit {
         .join(' ')
         .toLowerCase();
 
-      return matchesStatus && searchable.includes(query);
+      return searchable.includes(query);
     });
   });
 
-  readonly pageNumbers = () => {
+  readonly pageNumbers = computed<(number | '...')[]>(() => {
     const total = this.totalPages();
     const current = this.currentPage();
     if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
@@ -105,15 +106,15 @@ export class ManagePaymentsComponent implements OnInit {
     if (current < total - 2) pages.push('...');
     pages.push(total);
     return pages;
-  };
+  });
 
   loadPayments() {
     this.loading.set(true);
     this.paymentService.getPayments(this.currentPage(), this.pageSize).subscribe({
       next: (res) => {
-        this.payments.set(res.payments);
-        this.totalPages.set(res.totalPages);
-        this.total.set(res.total);
+        this.payments.set(res.payments || []);
+        this.totalPages.set(res.totalPages || 1);
+        this.total.set(res.total || 0);
         if (res.stats) {
           this.stats.set(res.stats);
         }
@@ -123,7 +124,8 @@ export class ManagePaymentsComponent implements OnInit {
     });
   }
 
-  goToPage(page: number) {
+  goToPage(page: number | '...') {
+    if (typeof page !== 'number') return;
     if (page < 1 || page > this.totalPages()) return;
     this.currentPage.set(page);
     this.loadPayments();
@@ -135,15 +137,34 @@ export class ManagePaymentsComponent implements OnInit {
 
   getCustomerName(payment: Payment): string {
     const user = payment.userId;
-    return typeof user === 'object' ? user.name || 'Walk-in Customer' : 'Walk-in Customer';
+    if (!user) return 'Deleted / Guest User';
+    if (typeof user === 'object' && user !== null) {
+      return user.name || 'Walk-in Customer';
+    }
+    return typeof user === 'string' ? `User #${user.slice(-4)}` : 'Walk-in Customer';
   }
 
   getCustomerEmail(payment: Payment): string {
     const user = payment.userId;
-    return typeof user === 'object' ? user.email || 'N/A' : 'N/A';
+    if (!user) return 'N/A';
+    if (typeof user === 'object' && user !== null) {
+      return user.email || 'N/A';
+    }
+    return 'N/A';
   }
 
-  getInitials(name: string): string {
-    return name.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase();
+  getInitials(name?: string | null): string {
+    if (!name) return '??';
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '??';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  getAvatarColor(name: string): string {
+    const colors = ['#3980f4', '#7C3AED', '#059669', '#DC2626', '#D97706', '#DB2777', '#0D9488', '#4F46E5'];
+    if (!name) return colors[0];
+    const sum = name.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    return colors[Math.abs(sum) % colors.length];
   }
 }

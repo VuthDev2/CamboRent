@@ -15,6 +15,7 @@ const createBooking = async (req, res, next) => {
     if (
       err.message === 'Vehicle not found.' ||
       err.message === 'Vehicle is not available.' ||
+      err.message === 'The vehicle is not available for the selected dates.' ||
       err.message === 'Vehicle is already booked for the selected period.' ||
       err.message === 'You already have a pending booking. Please complete or cancel it before booking another vehicle.'
     ) {
@@ -52,7 +53,11 @@ const getBooking = async (req, res, next) => {
 const cancelBooking = async (req, res, next) => {
   try {
     const isAdmin = req.user.role === 'admin';
-    const booking = await bookingService.cancelBooking(req.params.id, req.user._id, isAdmin);
+    const booking = await bookingService.cancelBooking(req.params.id, req.user._id, isAdmin, {
+      reason: req.body ? req.body.reason : '',
+      actorRole: isAdmin ? 'admin' : 'customer',
+      cancelledBy: isAdmin ? 'admin' : 'customer',
+    });
     
     const io = req.app.get('io');
     if (io) {
@@ -73,7 +78,11 @@ const cancelBooking = async (req, res, next) => {
 // PATCH /api/bookings/:id/status (admin)
 const updateBookingStatus = async (req, res, next) => {
   try {
-    const booking = await bookingService.updateBookingStatus(req.params.id, req.body.status);
+    const booking = await bookingService.updateBookingStatus(req.params.id, req.body.status, {
+      actorId: req.user._id,
+      actorRole: 'admin',
+      reason: req.body.reason || '',
+    });
     
     // Broadcast status change
     const io = req.app.get('io');
@@ -120,6 +129,66 @@ const uploadBookingDocuments = async (req, res, next) => {
   }
 };
 
+// POST /api/bookings/:id/handover (admin)
+const recordHandover = async (req, res, next) => {
+  try {
+    const booking = await bookingService.recordHandoverInspection(req.params.id, req.user._id, req.body);
+    res.json({ message: 'Handover checklist recorded successfully.', booking });
+  } catch (err) {
+    if (err.message === 'Booking not found.') return res.status(404).json({ message: err.message });
+    next(err);
+  }
+};
+
+// POST /api/bookings/:id/return-inspection (admin)
+const recordReturn = async (req, res, next) => {
+  try {
+    const booking = await bookingService.recordReturnInspection(req.params.id, req.user._id, req.body);
+    res.json({ message: 'Return checklist recorded and deposit settled.', booking });
+  } catch (err) {
+    if (err.message === 'Booking not found.') return res.status(404).json({ message: err.message });
+    next(err);
+  }
+};
+
+// GET /api/bookings/:id/events
+const getBookingEvents = async (req, res, next) => {
+  try {
+    const events = await bookingService.getBookingEvents(req.params.id, req.user);
+    res.json({ events });
+  } catch (err) {
+    if (err.message === 'Booking not found.') return res.status(404).json({ message: err.message });
+    if (err.message === 'Access denied.') return res.status(403).json({ message: err.message });
+    next(err);
+  }
+};
+
+// GET /api/bookings/:id/ledger (store owner or admin)
+const getBookingLedger = async (req, res, next) => {
+  try {
+    const entries = await bookingService.getBookingLedger(req.params.id, req.user);
+    res.json({ entries });
+  } catch (err) {
+    if (err.message === 'Booking not found.') return res.status(404).json({ message: err.message });
+    if (err.message === 'Access denied.') return res.status(403).json({ message: err.message });
+    next(err);
+  }
+};
+
+// GET /api/bookings/:id/agreement (customer or admin)
+const getAgreement = async (req, res, next) => {
+  try {
+    const isAdmin = req.user.role === 'admin';
+    const html = await bookingService.getRentalAgreementHtml(req.params.id, req.user._id, isAdmin);
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.send(html);
+  } catch (err) {
+    if (err.message === 'Booking not found.') return res.status(404).json({ message: err.message });
+    if (err.message === 'Access denied.') return res.status(403).json({ message: err.message });
+    next(err);
+  }
+};
+
 module.exports = { 
   createBooking, 
   getBookings, 
@@ -127,5 +196,10 @@ module.exports = {
   cancelBooking, 
   updateBookingStatus, 
   markBalancePaid,
-  uploadBookingDocuments
+  uploadBookingDocuments,
+  recordHandover,
+  recordReturn,
+  getAgreement,
+  getBookingEvents,
+  getBookingLedger
 };

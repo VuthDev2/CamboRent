@@ -1,0 +1,199 @@
+/* ============================================================
+   VENDOR PORTAL DESIGN TOKENS
+   Light and dark values live here only. Components read variables.
+   ============================================================ */
+
+:root,
+html.light {
+  --v-page: #f4f6f5;
+  --v-surface: #ffffff;
+  --v-surface-2: #f8fafc;
+  --v-surface-3: #f1f5f9;
+  --v-border: #e2e8f0;
+  --v-border-strong: #cbd5e1;
+
+  --v-text: #0f172a;
+  --v-text-muted: #475569;
+  --v-text-subtle: #64748b;
+
+  --v-brand: #0b3d20;
+  --v-brand-hover: #0f4d2a;
+  --v-brand-soft: #eef6f0;
+  --v-on-brand: #ffffff;
+  --v-accent: #84cc16;
+
+  --v-radius-card: 12px;
+  --v-radius-control: 8px;
+
+  --v-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --v-shadow-pop: 0 8px 24px rgba(15, 23, 42, 0.1);
+
+  /* Status colours. Use the same pair for every page. */
+  --v-pending-fg: #92400e;
+  --v-pending-bg: #fef3c7;
+  --v-pending-border: #fcd34d;
+
+  --v-upcoming-fg: #1d4ed8;
+  --v-upcoming-bg: #dbeafe;
+  --v-upcoming-border: #93c5fd;
+
+  --v-active-fg: #166534;
+  --v-active-bg: #dcfce7;
+  --v-active-border: #86efac;
+
+  --v-done-fg: #475569;
+  --v-done-bg: #f1f5f9;
+  --v-done-border: #cbd5e1;
+
+  --v-danger-fg: #b91c1c;
+  --v-danger-bg: #fee2e2;
+  --v-danger-border: #fca5a5;
+}
+
+html.dark {
+  --v-page: #0a0f1e;
+  --v-surface: #0e1527;
+  --v-surface-2: #131c31;
+  --v-surface-3: #1a2236;
+  --v-border: #243047;
+  --v-border-strong: #2d3b55;
+
+  --v-text: #f1f5f9;
+  --v-text-muted: #cbd5e1;
+  --v-text-subtle: #94a3b8;
+
+  --v-brand: #7ba05b;
+  --v-brand-hover: #8fb069;
+  --v-brand-soft: rgba(123, 160, 91, 0.16);
+  --v-on-brand: #0a0f1e;
+  --v-accent: #a3e635;
+
+  --v-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --v-shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+  --v-pending-fg: #fcd34d;
+  --v-pending-bg: rgba(245, 158, 11, 0.16);
+  --v-pending-border: rgba(245, 158, 11, 0.45);
+
+  --v-upcoming-fg: #93c5fd;
+  --v-upcoming-bg: rgba(59, 130, 246, 0.16);
+  --v-upcoming-border: rgba(59, 130, 246, 0.45);
+
+  --v-active-fg: #86efac;
+  --v-active-bg: rgba(34, 197, 94, 0.16);
+  --v-active-border: rgba(34, 197, 94, 0.45);
+
+  --v-done-fg: #cbd5e1;
+  --v-done-bg: rgba(148, 163, 184, 0.14);
+  --v-done-border: rgba(148, 163, 184, 0.32);
+
+  --v-danger-fg: #fca5a5;
+  --v-danger-bg: rgba(239, 68, 68, 0.16);
+  --v-danger-border: rgba(239, 68, 68, 0.45);
+}
+
+/* ===== Shared primitives used by vendor screens and the UI kit ===== */
+.v-surface-page {
+  background: var(--v-page);
+  color: var(--v-text);
+  font-family: 'Inter', 'Noto Sans Khmer', system-ui, -apple-system, sans-serif;
+}
+
+.v-card {
+  background: var(--v-surface);
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-radius-card);
+  box-shadow: var(--v-shadow-card);
+}
+
+.v-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--v-radius-control);
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.v-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.v-btn:focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 2px;
+}
+.v-btn-primary {
+  background: var(--v-brand);
+  color: var(--v-on-brand);
+}
+.v-btn-primary:hover:not(:disabled) {
+  background: var(--v-brand-hover);
+}
+.v-btn-secondary {
+  background: var(--v-surface);
+  border-color: var(--v-border-strong);
+  color: var(--v-text);
+}
+.v-btn-secondary:hover:not(:disabled) {
+  background: var(--v-surface-3);
+}
+.v-btn-danger {
+  background: var(--v-danger-bg);
+  border-color: var(--v-danger-border);
+  color: var(--v-danger-fg);
+}
+
+.v-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: var(--v-radius-control);
+  border: 1px solid var(--v-border-strong);
+  background: var(--v-surface);
+  color: var(--v-text);
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.v-input::placeholder {
+  color: var(--v-text-subtle);
+}
+.v-input:focus {
+  outline: none;
+  border-color: var(--v-brand);
+  box-shadow: 0 0 0 3px rgba(11, 61, 32, 0.14);
+}
+
+.v-hint {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--v-text-subtle);
+}
+.v-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--v-text-muted);
+  margin-bottom: 6px;
+}
+
+.v-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Motion is subtle and can be turned off. */
+@media (prefers-reduced-motion: reduce) {
+  .v-btn,
+  .v-input,
+  .v-skeleton {
+    transition: none;
+    animation: none;
+  }
+}

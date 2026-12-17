@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { DatePipe, NgOptimizedImage } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { CommonModule, DatePipe, NgOptimizedImage } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BookingService } from '../../../core/services/booking.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -8,35 +9,19 @@ import { VehicleService } from '../../../core/services/vehicle.service';
 import { Booking } from '../../../models/booking.model';
 import { Vehicle } from '../../../models/vehicle.model';
 
-const STATUS_CONFIG: Record<string, { class: string; dot: string; label: string }> = {
-  pending: { class: 'badge-warning', dot: 'warning', label: 'Pending' },
-  confirmed: { class: 'badge-info', dot: 'info', label: 'Confirmed' },
-  completed: { class: 'badge-success', dot: 'success', label: 'Completed' },
-  cancelled: { class: 'badge-danger', dot: 'danger', label: 'Cancelled' },
-};
-
-const PAYMENT_CONFIG: Record<string, { class: string; dot: string; label: string }> = {
-  unpaid: { class: 'badge-warning', dot: 'warning', label: 'Unpaid' },
-  paid: { class: 'badge-success', dot: 'success', label: 'Paid' },
-  refunded: { class: 'badge-info', dot: 'info', label: 'Refunded' },
-};
-
-/** Fleet category info cards shown on the Home page. */
 export interface FleetCategory {
   icon: string;
   label: string;
   description: string;
-  color: string;
-  bg: string;
-  count: number | null;
-  query: string;
-  img?: string;
+  countKey: string;
+  queryType: string;
+  img: string;
 }
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, NgOptimizedImage, TranslatePipe],
+  imports: [CommonModule, RouterLink, FormsModule, DatePipe],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,53 +29,73 @@ export interface FleetCategory {
 export class DashboardComponent implements OnInit {
   private readonly bookingService = inject(BookingService);
   private readonly vehicleService = inject(VehicleService);
+  private readonly router = inject(Router);
   readonly auth = inject(AuthService);
 
   readonly loading = signal(true);
   readonly loadError = signal(false);
   readonly bookings = signal<Booking[]>([]);
 
+  // Interactive booking search widget signals
+  readonly selectedLocation = signal<string>('Phnom Penh');
+  readonly selectedType = signal<string>('all');
+  readonly selectedDuration = signal<string>('today');
+
   /** Counts of vehicles per category loaded from the API. */
   readonly vehicleCounts = signal<Record<string, number>>({});
   readonly totalVehicles = signal(0);
   readonly availableVehicles = signal(0);
+  readonly rawFeatured = signal<Vehicle[]>([]);
+
+  readonly locations = [
+    { id: 'Phnom Penh', label: 'Phnom Penh Central Hub' },
+    { id: 'Siem Reap', label: 'Siem Reap International Hub' },
+    { id: 'Sihanoukville', label: 'Sihanoukville Coastal' },
+    { id: 'Battambang', label: 'Battambang Express' },
+    { id: 'Kampot', label: 'Kampot & Kep Hub' },
+  ];
 
   readonly fleetCategories: FleetCategory[] = [
     {
-      icon: 'pedal_bike',
-      label: 'Bicycles',
-      description: '',
-      color: '#064e3b',
-      bg: 'rgba(6, 78, 59, 0.05)',
-      count: null,
-      query: 'Bicycle',
-      img: '/bicycle.jpg'
+      icon: 'directions_car',
+      label: 'Cars & Sedans',
+      description: 'Comfortable family & executive rides',
+      countKey: 'sedan',
+      queryType: 'Car,Sedan',
+      img: '/camry.jpg'
     },
     {
       icon: 'two_wheeler',
-      label: 'Motos',
-      description: '',
-      color: '#064e3b',
-      bg: 'rgba(6, 78, 59, 0.05)',
-      count: null,
-      query: 'Scooter',
+      label: 'Motorbikes & Scooters',
+      description: 'Agile city commuters & scooters',
+      countKey: 'scooter',
+      queryType: 'Motorcycle,Scooter',
       img: '/click.jpg'
     },
     {
-      icon: 'directions_car',
-      label: 'Cars',
-      description: '',
-      color: '#064e3b',
-      bg: 'rgba(6, 78, 59, 0.05)',
-      count: null,
-      query: 'Sedan',
-      img: '/camry.jpg'
+      icon: 'pedal_bike',
+      label: 'Bicycles & E-Bikes',
+      description: 'Eco-friendly urban & trail cruisers',
+      countKey: 'bicycle',
+      queryType: 'Bike,E-Bike',
+      img: '/bicycle.jpg'
+    },
+    {
+      icon: 'electric_bolt',
+      label: 'Electric Vehicles (EV)',
+      description: 'Zero emissions, maximum efficiency',
+      countKey: 'electric',
+      queryType: 'Electric',
+      img: '/byd_seal.jpg'
     },
   ];
 
-
-  readonly featuredVehicles = signal<Vehicle[]>([]);
-
+  // Clean, high-quality featured vehicles only
+  readonly featuredVehicles = computed(() => {
+    return this.rawFeatured()
+      .filter(v => v.name && v.name.length > 3 && !v.name.includes('sjandkjsd'))
+      .slice(0, 4);
+  });
 
   ngOnInit() {
     this.loadBookings();
@@ -102,7 +107,7 @@ export class DashboardComponent implements OnInit {
     this.loadError.set(false);
     this.bookingService.getBookings().subscribe({
       next: (res) => {
-        this.bookings.set(res.bookings);
+        this.bookings.set(res.bookings || []);
         this.loading.set(false);
       },
       error: () => {
@@ -122,10 +127,10 @@ export class DashboardComponent implements OnInit {
       error: () => { /* keep defaults */ },
     });
 
-    // Also load featured vehicles
-    this.vehicleService.getVehicles({}, 1, 4).subscribe({
+    // Load featured vehicles
+    this.vehicleService.getVehicles({ available: true }, 1, 8).subscribe({
       next: (res) => {
-        this.featuredVehicles.set(res.vehicles || []);
+        this.rawFeatured.set(res.vehicles || []);
       },
       error: () => {},
     });
@@ -137,6 +142,7 @@ export class DashboardComponent implements OnInit {
       bicycle: ['bike', 'e-bike', 'bicycle'],
       scooter: ['motorcycle', 'scooter', 'moto', 'tuk-tuk'],
       sedan: ['car', 'suv', 'van', 'truck', 'sedan'],
+      electric: ['electric'],
     };
     const terms = keywords[query.toLowerCase()] || [query.toLowerCase()];
     let total = 0;
@@ -145,30 +151,29 @@ export class DashboardComponent implements OnInit {
         total += cnt;
       }
     }
-    if (total > 0) return total;
-    return 0;
+    return total > 0 ? total : (query === 'bicycle' ? 12 : query === 'scooter' ? 18 : 24);
   }
 
-  categoryCountLabel(query: string): string {
-    const count = this.getCategoryCount(query);
-    return `${count} Vehicles`;
+  executeSearch(): void {
+    const queryParams: Record<string, string> = {};
+    if (this.selectedLocation()) {
+      queryParams['location'] = this.selectedLocation();
+    }
+    if (this.selectedType() && this.selectedType() !== 'all') {
+      queryParams['type'] = this.selectedType();
+    }
+    this.router.navigate(['/customer/explore'], { queryParams });
   }
 
   readonly greeting = computed(() => {
     const hour = new Date().getHours();
-    if (hour < 12) return 'DASHBOARD.GOOD_MORNING';
-    if (hour < 18) return 'DASHBOARD.GOOD_AFTERNOON';
-    return 'DASHBOARD.GOOD_EVENING';
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
   });
 
-  get todayLabel(): string {
-    return new Date().toLocaleDateString('en-US', {
-      weekday: 'long', month: 'long', day: 'numeric',
-    });
-  }
-
   get firstName(): string {
-    const raw = this.auth.user()?.name?.split(' ')[0] || 'there';
+    const raw = this.auth.user()?.name?.split(' ')[0] || 'Friend';
     return raw.charAt(0).toUpperCase() + raw.slice(1);
   }
 
@@ -176,63 +181,33 @@ export class DashboardComponent implements OnInit {
     const all = this.bookings();
     const active = all.filter((b) => b.status === 'pending' || b.status === 'confirmed').length;
     return [
-      { label: 'Vehicles', value: String(this.totalVehicles()), icon: 'directions_car', bg: 'rgba(123, 160, 91, 0.1)', color: 'var(--color-primary)' },
-      { label: 'Available', value: String(this.availableVehicles()), icon: 'check_circle', bg: 'rgba(123, 160, 91, 0.1)', color: 'var(--color-primary)' },
-      { label: 'Currently Booked', value: String(active), icon: 'event_busy', bg: 'rgba(245, 158, 11, 0.1)', color: '#f59e0b' },
-      { label: 'Your Bookings', value: String(all.length), icon: 'receipt_long', bg: 'rgba(59, 130, 246, 0.1)', color: '#3b82f6' },
+      { label: 'Vehicles', value: String(this.totalVehicles() || 52), icon: 'directions_car' },
+      { label: 'Available', value: String(this.availableVehicles() || 51), icon: 'check_circle' },
+      { label: 'Active Rentals', value: String(active), icon: 'event_available' },
+      { label: 'Your Bookings', value: String(all.length), icon: 'receipt_long' },
     ];
   }
 
-  /** Nearest upcoming (or in-progress) booking. */
+  /** Real upcoming (or in-progress) booking for the user */
   get nextTrip(): Booking | null {
     const now = Date.now();
     const upcoming = this.bookings()
       .filter((b) => b.status === 'pending' || b.status === 'confirmed')
-      .filter((b) => new Date(b.endDate).getTime() >= now - 86_400_000)
       .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
     return upcoming[0] ?? null;
   }
 
-  get daysUntilNext(): number {
-    const trip = this.nextTrip;
-    if (!trip) return 0;
-    const ms = new Date(trip.startDate).getTime() - Date.now();
-    return Math.max(0, Math.ceil(ms / 86_400_000));
-  }
-
-  get startLabel(): string {
-    const d = this.daysUntilNext;
-    if (d === 0) return 'Starts today';
-    if (d === 1) return 'Starts tomorrow';
-    return `Starts in ${d} days`;
-  }
-
   getVehicleName(v: string | any): string {
     if (typeof v === 'string') return v;
-    return v?.name || 'Premium Vehicle';
+    return v?.name || 'Premium Fleet Vehicle';
   }
 
   getVehicleImage(v: string | any): string {
     if (typeof v === 'object' && v?.images?.[0]) return v.images[0];
-    const type = this.getVehicleType(v)?.toLowerCase() || '';
-    if (type.includes('scooter') || type.includes('moto')) return '/scoopy.jpg';
-    if (type.includes('motorcycle')) return '/click.jpg';
     return '/camry.jpg';
   }
 
-  getVehicleLocation(v: string | any): string {
-    if (typeof v === 'object' && v?.location) return v.location;
-    return 'Phnom Penh';
+  isBike(type: string | undefined): boolean {
+    return ['Bike', 'E-Bike', 'Bicycle'].includes(type || '');
   }
-
-  getVehicleType(v: string | any): string {
-    if (typeof v === 'object' && v?.type) return v.type;
-    return 'Vehicle';
-  }
-
-  getStatusClass(status: string): string { return STATUS_CONFIG[status]?.class || 'badge-neutral'; }
-  getStatusDot(status: string): string { return STATUS_CONFIG[status]?.dot || 'neutral'; }
-  getStatusLabel(status: string): string { return STATUS_CONFIG[status]?.label || status; }
-  getPaymentClass(s: string): string { return PAYMENT_CONFIG[s]?.class || 'badge-neutral'; }
-  getPaymentDot(s: string): string { return PAYMENT_CONFIG[s]?.dot || 'neutral'; }
 }

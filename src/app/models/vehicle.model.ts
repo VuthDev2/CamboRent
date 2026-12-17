@@ -19,13 +19,26 @@ export interface Vehicle {
   location: string;
   description: string;
   images: string[];
-  available: boolean;
+  available?: boolean;
   rating: number;
   trips: number;
   pricing: VehiclePricing;
   features: string[];
   stockCount: number;
   securityDeposit: number;
+  storeId?: {
+    _id: string;
+    name: string;
+    slug: string;
+    logo?: string;
+    coverImage?: string;
+    rating?: number;
+    reviewCount?: number;
+    location?: any;
+    contactPhone?: string;
+    contactEmail?: string;
+    subscriptionPlan?: string;
+  } | string | any;
 }
 
 export interface VehicleFilter {

@@ -1,4 +1,5 @@
-import { Component, inject, signal, AfterViewInit, NgZone, OnInit } from '@angular/core';
+import { Component, inject, signal, AfterViewInit, NgZone, OnInit, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { catchError, finalize, of } from 'rxjs';
@@ -21,6 +22,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
   private readonly router = inject(Router);
   private readonly ngZone = inject(NgZone);
   private readonly seoService = inject(SeoService);
+  private readonly platformId = inject(PLATFORM_ID);
 
   ngOnInit() {
     this.seoService.updateSeoTags({
@@ -54,38 +56,68 @@ export class LoginComponent implements OnInit, AfterViewInit {
       })
     ).subscribe((res) => {
       if (!res) return;
-      const targetRoute = res.user.role === 'admin' ? '/admin/dashboard' : '/customer/dashboard';
+      const targetRoute = res.user.role === 'admin' 
+        ? '/admin/dashboard' 
+        : (res.user.role === 'store_owner' ? '/vendor/dashboard' : '/customer/dashboard');
       this.router.navigateByUrl(targetRoute);
     });
   }
 
   ngAfterViewInit(): void {
-    const initGsi = (attempts = 0) => {
-      if (typeof google === 'undefined' || !google.accounts) {
-        if (attempts < 10) {
-          setTimeout(() => initGsi(attempts + 1), 200);
-        } else {
-          console.warn('Google Identity Services not loaded after 2 seconds.');
-        }
+    if (!isPlatformBrowser(this.platformId)) return;
+    this.initGoogleSignIn();
+  }
+
+  onGoogleClick(): void {
+    const gsiButton = document.querySelector<HTMLElement>('#googleBtn div[role="button"]');
+    if (gsiButton) {
+      gsiButton.click();
+      return;
+    }
+    // Google is not ready yet: try to load it again.
+    this.initGoogleSignIn();
+  }
+
+  private initGoogleSignIn(attempts = 0): void {
+    if (typeof google === 'undefined' || !google.accounts) {
+      if (attempts >= 50) {
+        console.warn('Google Identity Services not loaded after 10 seconds.');
         return;
       }
-      
-      if (!(window as any)._gsiInitialized) {
-        google.accounts.id.initialize({
-          client_id: environment.googleClientId,
-          callback: this.handleCredentialResponse.bind(this),
-          locale: 'en'
-        });
-        (window as any)._gsiInitialized = true;
-      }
+      setTimeout(() => this.initGoogleSignIn(attempts + 1), 200);
+      return;
+    }
 
-      google.accounts.id.renderButton(
-        document.getElementById('googleBtn'),
-        { theme: 'outline', size: 'large', type: 'standard', text: 'continue_with', width: 400 }
-      );
-    };
-    
-    initGsi();
+    if (!(window as any)._gsiInitialized) {
+      google.accounts.id.initialize({
+        client_id: environment.googleClientId,
+        callback: this.handleCredentialResponse.bind(this),
+        locale: 'en'
+      });
+      (window as any)._gsiInitialized = true;
+    }
+
+    const host = document.getElementById('googleBtn');
+    if (!host) return;
+
+    this.renderGoogleButton(host);
+  }
+
+  private renderGoogleButton(host: HTMLElement, attempt = 0): void {
+    if (host.childElementCount > 0) return;
+
+    google.accounts.id.renderButton(host, {
+      theme: 'outline',
+      size: 'large',
+      type: 'standard',
+      text: 'continue_with',
+      locale: 'en',
+      width: Math.min(400, host.clientWidth || 400),
+    });
+
+    if (!host.childElementCount && attempt < 10) {
+      setTimeout(() => this.renderGoogleButton(host, attempt + 1), 300);
+    }
   }
 
   handleCredentialResponse(response: any): void {
@@ -107,7 +139,9 @@ export class LoginComponent implements OnInit, AfterViewInit {
     ).subscribe((res) => {
       if (!res) return;
       this.ngZone.run(() => {
-        const targetRoute = res.user.role === 'admin' ? '/admin/dashboard' : '/customer/dashboard';
+        const targetRoute = res.user.role === 'admin' 
+          ? '/admin/dashboard' 
+          : (res.user.role === 'store_owner' ? '/vendor/dashboard' : '/customer/dashboard');
         this.router.navigateByUrl(targetRoute);
       });
     });

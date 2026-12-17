@@ -41,4 +41,8 @@ export class LanguageService {
     const nextIndex = (currentIndex + 1) % this.availableLangs.length;
     this.switchLang(this.availableLangs[nextIndex]);
   }
+
+  instant(key: string): string {
+    return this.translate.instant(key);
+  }
 }

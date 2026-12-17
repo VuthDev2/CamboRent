@@ -7,10 +7,17 @@ const userSchema = new mongoose.Schema(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: function() { return this.authProvider === 'local'; }, select: false },
     phone: { type: String, default: '' },
-    role: { type: String, enum: ['customer', 'admin'], default: 'customer' },
+    role: { type: String, enum: ['customer', 'admin', 'store_owner'], default: 'customer' },
+    storeId: { type: mongoose.Schema.Types.ObjectId, ref: 'Store', default: null },
     avatar: { type: String, default: '' },
     idDocumentUrl: { type: String, default: '' },
+    selfieUrl: { type: String, default: '' },
+    idType: { type: String, enum: ['national_id', 'passport', 'driving_license'], default: 'national_id' },
+    idStatus: { type: String, enum: ['unverified', 'pending', 'verified', 'rejected'], default: 'unverified' },
     idVerified: { type: Boolean, default: false },
+    idRejectionReason: { type: String, default: '' },
+    idVerifiedAt: { type: Date, default: null },
+    idVerifiedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     phoneVerified: { type: Boolean, default: false },
     phoneOtpCode: { type: String, default: undefined },
     phoneOtpExpires: { type: Date, default: undefined },
@@ -33,6 +40,8 @@ const userSchema = new mongoose.Schema(
 userSchema.index({ role: 1 });
 // Admin: filter active/inactive users
 userSchema.index({ isActive: 1 });
+// Admin: filter users by KYC verification status
+userSchema.index({ idStatus: 1 });
 // Auth: look up email verification tokens quickly
 userSchema.index({ emailVerificationToken: 1 }, { sparse: true });
 // Auth: look up password reset tokens quickly

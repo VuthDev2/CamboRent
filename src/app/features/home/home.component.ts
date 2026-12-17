@@ -1,15 +1,17 @@
 import { Component, signal, HostListener, ViewChild, ElementRef, AfterViewInit, OnInit, inject, OnDestroy, PLATFORM_ID, ChangeDetectionStrategy } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser, CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../core/services/seo.service';
 import { AccordionGalleryComponent } from '../../shared/components/accordion-gallery/accordion-gallery.component';
 import { ScrollVelocityComponent } from '../../shared/components/scroll-velocity/scroll-velocity.component';
 import { TranslatePipe } from '@ngx-translate/core';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, AccordionGalleryComponent, ScrollVelocityComponent, TranslatePipe],
+  imports: [CommonModule, RouterLink, AccordionGalleryComponent, ScrollVelocityComponent, TranslatePipe],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -17,8 +19,10 @@ import { TranslatePipe } from '@ngx-translate/core';
 export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly seoService = inject(SeoService);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly http = inject(HttpClient);
   private observer: IntersectionObserver | null = null;
   public isMobile = signal(false);
+  public topStores = signal<any[]>([]);
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
@@ -28,7 +32,19 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       title: 'Cambo Rent - Premium Vehicle Rental in Cambodia',
       description: 'Rent premium cars, motorcycles, and bicycles in Cambodia. Explore Phnom Penh and Siem Reap with Cambo Rent. Fully insured, 24/7 support, doorstep delivery.',
     });
+    this.loadTopStores();
   }
+
+  loadTopStores() {
+    this.http.get<{ stores: any[] }>(`${environment.apiUrl}/stores`)
+      .subscribe({
+        next: (res) => {
+          this.topStores.set(res.stores.slice(0, 3)); // Get top 3 stores
+        },
+        error: (err) => console.error('Failed to load top stores', err)
+      });
+  }
+
   scrollY = 0;
   featuredProgress = 0; // 0 = off-screen below, 1 = fully revealed
   

@@ -1,10 +1,14 @@
-import { Component, inject, signal, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, signal, OnInit, ChangeDetectionStrategy, computed } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+
 import { TranslatePipe } from '@ngx-translate/core';
 import { VehicleService } from '../../../../core/services/vehicle.service';
 import { BookingService } from '../../../../core/services/booking.service';
+import { ReviewService } from '../../../../core/services/review.service';
+import { AuthService } from '../../../../core/services/auth.service';
 import { Vehicle } from '../../../../models/vehicle.model';
+import { Review } from '../../../../models/review.model';
 import { SeoService } from '../../../../core/services/seo.service';
 
 @Component({
@@ -19,6 +23,8 @@ export class VehicleDetailsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly vehicleService = inject(VehicleService);
   private readonly bookingService = inject(BookingService);
+  private readonly reviewService = inject(ReviewService);
+  readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly seoService = inject(SeoService);
 
@@ -35,6 +41,51 @@ export class VehicleDetailsComponent implements OnInit {
   readonly bookingError = signal('');
   readonly agreementAccepted = signal(false);
   readonly showTermsModal = signal(false);
+
+  // ── Cambodia Market Delivery & Deposit Options ──
+  readonly deliveryType = signal<'pickup_at_store' | 'hotel_delivery' | 'airport_pickup'>('pickup_at_store');
+  readonly hotelName = signal('');
+  readonly roomNumber = signal('');
+  readonly flightNumber = signal('');
+  readonly deliveryNotes = signal('');
+  readonly depositMethod = signal<'cash_at_store' | 'original_passport' | 'online_khqr'>('cash_at_store');
+
+  // ── Review System ──
+  readonly reviews = signal<Review[]>([]);
+  readonly reviewsLoading = signal(true);
+  readonly reviewPage = signal(1);
+  readonly reviewsPerPage = 5;
+  readonly newRating = signal(0);
+  readonly hoverRating = signal(0);
+  readonly newComment = signal('');
+  readonly reviewSubmitting = signal(false);
+  readonly reviewError = signal('');
+  readonly reviewSuccess = signal('');
+  readonly showReviewForm = signal(false);
+
+  readonly paginatedReviews = computed(() => {
+    const all = this.reviews();
+    const start = (this.reviewPage() - 1) * this.reviewsPerPage;
+    return all.slice(start, start + this.reviewsPerPage);
+  });
+
+  readonly totalReviewPages = computed(() =>
+    Math.ceil(this.reviews().length / this.reviewsPerPage)
+  );
+
+  readonly averageRating = computed(() => {
+    const all = this.reviews();
+    if (all.length === 0) return 0;
+    const sum = all.reduce((acc, r) => acc + r.rating, 0);
+    return Math.round((sum / all.length) * 10) / 10;
+  });
+
+  readonly ratingDistribution = computed(() => {
+    const all = this.reviews();
+    const dist = [0, 0, 0, 0, 0]; // index 0 = 1 star, index 4 = 5 star
+    all.forEach(r => dist[r.rating - 1]++);
+    return dist;
+  });
   readonly paymentMethod = signal<'online' | 'pay_at_store'>('online');
 
   get today(): string {
@@ -71,6 +122,9 @@ export class VehicleDetailsComponent implements OnInit {
         },
         error: () => this.loading.set(false),
       });
+
+      // Load reviews for this vehicle
+      this.loadReviews(id);
     }
   }
 
@@ -156,8 +210,19 @@ export class VehicleDetailsComponent implements OnInit {
     return rate * this.estimateUnits * this.qty();
   }
 
+  get deliveryFee(): number {
+    const dt = this.deliveryType();
+    if (dt === 'hotel_delivery') return 3;
+    if (dt === 'airport_pickup') return 5;
+    return 0;
+  }
+
   get totalWithDeposit(): number {
-    return this.estimate + this.depositAmount;
+    return this.estimate + this.depositAmount + this.deliveryFee;
+  }
+
+  toKhr(usd: number): string {
+    return Math.round((usd || 0) * 4100).toLocaleString('en-US') + ' ៛';
   }
 
   get rates() {
@@ -212,6 +277,14 @@ export class VehicleDetailsComponent implements OnInit {
         durationUnits: Math.max(1, this.estimateUnits),
         quantity: this.qty(),
         paymentMethod: this.paymentMethod(),
+        deliveryType: this.deliveryType(),
+        deliveryDetails: {
+          hotelName: this.hotelName(),
+          roomNumber: this.roomNumber(),
+          flightNumber: this.flightNumber(),
+          notes: this.deliveryNotes()
+        },
+        depositMethod: this.depositMethod(),
       })
       .subscribe({
         next: (res) => {
@@ -228,5 +301,101 @@ export class VehicleDetailsComponent implements OnInit {
           );
         },
       });
+  }
+
+  // ── Review Methods ──
+  private loadReviews(vehicleId: string): void {
+    this.reviewsLoading.set(true);
+    this.reviewService.getVehicleReviews(vehicleId).subscribe({
+      next: (res) => {
+        this.reviews.set(res.reviews || []);
+        this.reviewsLoading.set(false);
+      },
+      error: () => this.reviewsLoading.set(false),
+    });
+  }
+
+  setReviewPage(page: number): void {
+    if (page >= 1 && page <= this.totalReviewPages()) {
+      this.reviewPage.set(page);
+    }
+  }
+
+  getReviewPagesArray(): number[] {
+    return Array.from({ length: this.totalReviewPages() }, (_, i) => i + 1);
+  }
+
+  setNewRating(rating: number): void {
+    this.newRating.set(rating);
+    this.reviewError.set('');
+  }
+
+  submitReview(bookingIdInput: HTMLInputElement): void {
+    if (this.reviewSubmitting()) return;
+
+    const bookingId = bookingIdInput.value.trim();
+    const rating = this.newRating();
+    const comment = this.newComment();
+
+    if (!bookingId) {
+      this.reviewError.set('Please enter your Booking ID.');
+      return;
+    }
+    if (rating === 0) {
+      this.reviewError.set('Please select a star rating.');
+      return;
+    }
+
+    this.reviewSubmitting.set(true);
+    this.reviewError.set('');
+    this.reviewSuccess.set('');
+
+    this.reviewService.createReview(bookingId, rating, comment).subscribe({
+      next: () => {
+        this.reviewSuccess.set('Your review has been submitted successfully!');
+        this.newRating.set(0);
+        this.newComment.set('');
+        bookingIdInput.value = '';
+        this.reviewSubmitting.set(false);
+        this.showReviewForm.set(false);
+
+        // Reload reviews
+        const v = this.vehicle();
+        if (v) this.loadReviews(v._id);
+      },
+      error: (err) => {
+        this.reviewSubmitting.set(false);
+        this.reviewError.set(err.error?.message || 'Failed to submit your review. Please try again.');
+      },
+    });
+  }
+
+  getReviewerName(review: Review): string {
+    const u = review.userId;
+    if (typeof u === 'object' && u !== null) return u.name;
+    return 'Anonymous';
+  }
+
+  getReviewerAvatar(review: Review): string {
+    const u = review.userId;
+    if (typeof u === 'object' && u !== null) return u.name?.charAt(0)?.toUpperCase() || 'A';
+    return 'A';
+  }
+
+  getStarsArray(rating: number): boolean[] {
+    return Array.from({ length: 5 }, (_, i) => i < rating);
+  }
+
+  getTimeAgo(dateStr: string): string {
+    const now = new Date();
+    const date = new Date(dateStr);
+    const diffMs = now.getTime() - date.getTime();
+    const diffDays = Math.floor(diffMs / 86400000);
+    if (diffDays === 0) return 'Today';
+    if (diffDays === 1) return 'Yesterday';
+    if (diffDays < 7) return `${diffDays} days ago`;
+    if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+    if (diffDays < 365) return `${Math.floor(diffDays / 30)} months ago`;
+    return `${Math.floor(diffDays / 365)} years ago`;
   }
 }

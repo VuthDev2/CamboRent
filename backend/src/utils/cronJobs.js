@@ -78,9 +78,99 @@ const startCronJobs = () => {
         console.log(`[CRON] Pending Booking ${booking._id} cancelled automatically after 2 days.`);
       }
 
+      // 4b. Expire bookings whose payment window has passed.
+      // Only bookings with a deadline are touched, so old pending rows are safe.
+      const expiredUnpaid = await Booking.find({
+        status: { $in: ['awaiting_payment', 'pending'] },
+        paymentDeadline: { $lte: now },
+        paymentStatus: { $in: ['unpaid', 'partially_paid'] },
+      });
+
+      const BookingEvent = require('../models/BookingEvent');
+      const Notification = require('../models/Notification');
+
+      for (const booking of expiredUnpaid) {
+        await Booking.updateOne(
+          { _id: booking._id },
+          { $set: { status: 'expired' } }
+        );
+        await Vehicle.findByIdAndUpdate(booking.vehicleId, { available: true });
+
+        await BookingEvent.create({
+          bookingId: booking._id,
+          action: 'status_change',
+          from: booking.status,
+          to: 'expired',
+          actorRole: 'system',
+          reason: 'Payment window ended.',
+        }).catch(() => {});
+
+        await Notification.create({
+          userId: booking.userId,
+          title: 'Booking Expired',
+          message: 'Your booking expired because payment was not completed in time.',
+          type: 'booking',
+          link: '/customer/bookings',
+        }).catch(() => {});
+      }
+
+      // 5. Subscription Expiry Check (SaaS Model)
+      const expiredStores = await require('../models/Store').find({
+        subscriptionStatus: { $in: ['active', 'trial'] },
+        subscriptionExpiresAt: { $lte: now }
+      });
+
+      for (const store of expiredStores) {
+        // Mark store as past_due
+        store.subscriptionStatus = 'past_due';
+        await store.save();
+
+        // Hide all their vehicles from the public marketplace
+        await Vehicle.updateMany(
+          { storeId: store._id },
+          { $set: { available: false } }
+        );
+        console.log(`[CRON] Store ${store._id} (${store.name}) subscription expired. Marked as past_due and vehicles hidden.`);
+      }
+
       console.log('[CRON] Vehicle availability check finished.');
     } catch (err) {
       console.error('[CRON] Error running vehicle availability check:', err);
+    }
+  });
+
+  // Run daily at 2:00 AM for Store Rating Aggregation
+  cron.schedule('0 2 * * *', async () => {
+    try {
+      console.log('[CRON] Running Store Rating Aggregation...');
+      const Store = require('../models/Store');
+      
+      // Get all approved stores
+      const stores = await Store.find({ status: 'approved' });
+      
+      for (const store of stores) {
+        // Aggregate ratings from all vehicles belonging to this store
+        const result = await Vehicle.aggregate([
+          { $match: { storeId: store._id, reviewCount: { $gt: 0 } } },
+          { 
+            $group: { 
+              _id: '$storeId', 
+              avgRating: { $avg: '$rating' },
+              totalReviews: { $sum: '$reviewCount' }
+            } 
+          }
+        ]);
+        
+        if (result.length > 0) {
+          const { avgRating, totalReviews } = result[0];
+          store.rating = Math.round(avgRating * 10) / 10; // Round to 1 decimal
+          store.reviewCount = totalReviews;
+          await store.save();
+        }
+      }
+      console.log('[CRON] Store Rating Aggregation finished.');
+    } catch (err) {
+      console.error('[CRON] Error running Store Rating Aggregation:', err);
     }
   });
 };

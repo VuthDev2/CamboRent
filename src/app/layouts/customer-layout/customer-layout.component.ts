@@ -13,6 +13,7 @@ import { CustomerChatWidgetComponent } from '../../shared/components/customer-ch
 
 @Component({
   selector: 'app-customer-layout',
+  standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive, MobileBottomNavComponent, CustomerChatWidgetComponent, FormsModule, DatePipe, TranslatePipe],
   templateUrl: './customer-layout.component.html',
   styleUrl: './customer-layout.component.css'
@@ -24,44 +25,40 @@ export class CustomerLayoutComponent {
   readonly notifications = inject(NotificationService);
   readonly lang = inject(LanguageService);
   private readonly router = inject(Router);
+
   sidebarOpen = signal(false);
-  sidebarCollapsed = signal(true);
   profileMenuOpen = signal(false);
   notificationMenuOpen = signal(false);
-
-  toggleCollapse(): void {
-    this.sidebarCollapsed.update((v) => !v);
-  }
+  mobileSearchOpen = signal(false);
 
   toggleSidebar(): void {
     this.sidebarOpen.set(!this.sidebarOpen());
   }
 
-
-
+  toggleMobileSearch(): void {
+    this.mobileSearchOpen.set(!this.mobileSearchOpen());
+  }
 
   get userName(): string {
     const user = this.auth.user();
-    if (!user?.name) return 'Henry';
+    if (!user?.name) return 'Customer';
     const first = user.name.split(' ')[0];
     return first.charAt(0).toUpperCase() + first.slice(1);
   }
 
-
-
   readonly navItems = [
-    { path: '/customer/dashboard', icon: 'home', label: 'Dashboard', labelKey: 'LAYOUT.DASHBOARD' },
-    { path: '/customer/explore', icon: 'explore', label: 'Explore', labelKey: 'LAYOUT.EXPLORE' },
+    { path: '/customer/dashboard', icon: 'dashboard', label: 'Dashboard', labelKey: 'LAYOUT.DASHBOARD' },
+    { path: '/customer/explore', icon: 'explore', label: 'Explore Fleet', labelKey: 'LAYOUT.EXPLORE' },
+    { path: '/stores', icon: 'storefront', label: 'Marketplace', labelKey: 'NAV.MARKETPLACE' },
     { path: '/customer/bookings', icon: 'receipt_long', label: 'My Bookings', labelKey: 'LAYOUT.MY_BOOKINGS' },
     { path: '/customer/payments', icon: 'payments', label: 'Payments', labelKey: 'LAYOUT.PAYMENTS' },
     { path: '/customer/profile', icon: 'manage_accounts', label: 'My Profile', labelKey: 'LAYOUT.MY_PROFILE' },
   ];
 
-  /** Derive page label from the current route for the header breadcrumb. */
   readonly pageLabel = computed(() => {
     const url = this.router.url;
     const match = this.navItems.find((n) => url.startsWith(n.path));
-    return match ? this.lang.currentLang() && this.lang['translate'] ? this.lang['translate'].instant(match.labelKey) : match.label : 'Dashboard';
+    return match?.label || 'Dashboard';
   });
 
   readonly pageIcon = computed(() => {

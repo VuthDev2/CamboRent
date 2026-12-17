@@ -86,4 +86,30 @@ export class AdminService {
   clearCache() {
     return this.http.post<any>(`${API}/admin/data/clear-cache`, {});
   }
+
+  // --- Store Management ---
+  getStores(status?: string, page = 1, limit = 20) {
+    let params = new HttpParams().set('page', page).set('limit', limit);
+    if (status) params = params.set('status', status);
+    return this.http.get<{ stores: any[]; total: number; page: number; totalPages: number }>(
+      `${API}/admin/stores`,
+      { params }
+    );
+  }
+
+  getStore(id: string) {
+    return this.http.get<{ store: any }>(`${API}/admin/stores/${id}`);
+  }
+
+  approveStore(id: string) {
+    return this.http.put<{ message: string; store: any }>(`${API}/admin/stores/${id}/approve`, {});
+  }
+
+  rejectStore(id: string, reason?: string) {
+    return this.http.put<{ message: string; store: any }>(`${API}/admin/stores/${id}/reject`, { reason });
+  }
+
+  suspendStore(id: string) {
+    return this.http.put<{ message: string; store: any }>(`${API}/admin/stores/${id}/suspend`, {});
+  }
 }

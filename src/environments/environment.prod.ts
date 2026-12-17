@@ -5,5 +5,6 @@
 export const environment = {
   production: true,
   apiUrl: 'https://vehicle-rental-csi1.onrender.com/api/v1',
+  useMocks: false,
   googleClientId: '344907331936-s3r6nq9vb28brtim1pml4qob36bvoh9h.apps.googleusercontent.com',
 };

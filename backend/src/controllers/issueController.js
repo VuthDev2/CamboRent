@@ -29,7 +29,7 @@ const createIssue = async (req, res, next) => {
     }
 
     // Collect uploaded photo paths (from multer).
-    const photos = req.files?.map((f) => `/uploads/${f.filename}`) ?? [];
+    const photos = req.files?.map((f) => f.path) ?? [];
 
     const issue = await IssueReport.create({
       bookingId,

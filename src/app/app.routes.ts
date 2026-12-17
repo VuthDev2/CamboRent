@@ -31,6 +31,25 @@ export const routes: Routes = [
         loadComponent: () => import('./features/user/vehicles/vehicle-details/vehicle-details.component').then(m => m.VehicleDetailsComponent),
       },
       {
+        path: 'explore',
+        redirectTo: 'customer/explore',
+        pathMatch: 'full',
+      },
+      {
+        path: 'explore/:id',
+        redirectTo: 'customer/explore/:id',
+        pathMatch: 'full',
+      },
+      {
+        path: 'store/:slug',
+        loadComponent: () => import('./features/store-profile/store-profile.component').then(m => m.StoreProfileComponent),
+      },
+      {
+        path: 'stores',
+        loadComponent: () => import('./features/store-list/store-list.component').then(m => m.StoreListComponent),
+        data: { title: 'Marketplace Stores' }
+      },
+      {
         path: 'about',
         loadComponent: () => import('./features/simple-page/simple-page.component').then(m => m.SimplePageComponent),
         data: {
@@ -46,7 +65,18 @@ export const routes: Routes = [
           body: 'Get in touch with Cambo Rent. Reach our support desk at support@camborent.com, call us at +855 12 345 678, or visit our central hub in Phnom Penh.',
         },
       },
+      {
+        path: 'partners',
+        canActivate: [authGuard],
+        loadComponent: () => import('./features/vendor/become-vendor/become-vendor.component').then(m => m.BecomeVendorComponent),
+      },
     ],
+  },
+
+  // ─── Design system showcase (no shell, for review) ──────────────────────
+  {
+    path: 'ui-kit',
+    loadComponent: () => import('./features/ui-kit/ui-kit.component').then(m => m.UiKitComponent),
   },
 
   // ─── Auth (guest-only) ──────────────────────────────────────────────────
@@ -101,6 +131,16 @@ export const routes: Routes = [
         loadComponent: () => import('./features/user/vehicles/vehicle-details/vehicle-details.component').then(m => m.VehicleDetailsComponent),
       },
       {
+        path: 'vehicles',
+        redirectTo: 'explore',
+        pathMatch: 'full',
+      },
+      {
+        path: 'vehicles/:id',
+        redirectTo: 'explore/:id',
+        pathMatch: 'full',
+      },
+      {
         path: 'bookings',
         loadComponent: () => import('./features/user/bookings/my-bookings/my-bookings.component').then(m => m.MyBookingsComponent),
       },
@@ -115,6 +155,10 @@ export const routes: Routes = [
       {
         path: 'profile',
         loadComponent: () => import('./features/user/profile/profile.component').then(m => m.ProfileComponent),
+      },
+      {
+        path: 'notifications',
+        loadComponent: () => import('./features/user/notifications/notifications.component').then(m => m.NotificationsComponent),
       },
     ],
   },
@@ -159,10 +203,95 @@ export const routes: Routes = [
         loadComponent: () => import('./features/admin/manage-settings/manage-settings.component').then(m => m.ManageSettingsComponent),
       },
       {
+        path: 'stores',
+        loadComponent: () => import('./features/admin/manage-stores/manage-stores.component').then(m => m.ManageStoresComponent),
+      },
+      {
+        path: 'stores/:id',
+        loadComponent: () => import('./features/admin/store-details/store-details.component').then(m => m.AdminStoreDetailsComponent),
+      },
+      {
         path: 'messages',
         loadComponent: () => import('./features/admin/manage-messages/manage-messages.component').then(m => m.ManageMessagesComponent),
       },
     ],
+  },
+
+  // ─── Vendor Layout ───────────────────────────────────────────────────────
+  {
+    path: 'vendor',
+    loadComponent: () => import('./layouts/vendor-layout/vendor-layout.component').then(m => m.VendorLayoutComponent),
+    canActivate: [authGuard, () => import('./core/guards/vendor.guard').then(m => m.vendorGuard)],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./features/vendor/dashboard/dashboard.component').then(m => m.DashboardComponent),
+      },
+      {
+        path: 'vehicles',
+        loadComponent: () => import('./features/vendor/vendor-vehicles/vendor-vehicles.component').then(m => m.VendorVehiclesComponent),
+      },
+      {
+        path: 'customers',
+        loadComponent: () => import('./features/vendor/vendor-customers/vendor-customers.component').then(m => m.VendorCustomersComponent),
+      },
+      {
+        path: 'bookings',
+        loadComponent: () => import('./features/vendor/vendor-bookings/vendor-bookings.component').then(m => m.VendorBookingsComponent),
+      },
+      {
+        path: 'messages',
+        loadComponent: () => import('./features/admin/manage-messages/manage-messages.component').then(m => m.ManageMessagesComponent),
+      },
+      {
+        path: 'payments',
+        loadComponent: () => import('./features/admin/manage-payments/manage-payments.component').then(m => m.ManagePaymentsComponent),
+      },
+      {
+        path: 'promotions',
+        loadComponent: () => import('./features/admin/manage-promotions/manage-promotions.component').then(m => m.ManagePromotionsComponent),
+      },
+      {
+        path: 'reports',
+        loadComponent: () => import('./features/admin/reports/reports.component').then(m => m.ReportsComponent),
+      },
+      {
+        path: 'settings',
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'profile' },
+          {
+            path: ':section',
+            loadComponent: () => import('./features/vendor/vendor-settings/vendor-settings.component').then(m => m.VendorSettingsComponent),
+            canDeactivate: [
+              (
+                component: { canDeactivate?: (nextUrl?: string) => boolean | Promise<boolean> },
+                _route: unknown,
+                _state: unknown,
+                nextState?: { url?: string },
+              ) => (component.canDeactivate ? component.canDeactivate(nextState?.url) : true),
+            ],
+          },
+        ],
+      },
+      {
+        path: 'calendar',
+        loadComponent: () => import('./features/vendor/vendor-calendar/vendor-calendar.component').then(m => m.VendorCalendarComponent),
+      },
+      {
+        path: 'earnings',
+        loadComponent: () => import('./features/vendor/vendor-earnings/vendor-earnings.component').then(m => m.VendorEarningsComponent),
+      },
+      {
+        path: 'help',
+        loadComponent: () => import('./features/vendor/vendor-placeholder/vendor-placeholder.component').then(m => m.VendorPlaceholderComponent),
+        data: { titleKey: 'LAYOUT.HELP', descriptionKey: 'VENDOR.COMMON.COMING_SOON_DESC' },
+      },
+      {
+        path: 'subscription',
+        loadComponent: () => import('./features/vendor/vendor-subscription/vendor-subscription').then(m => m.VendorSubscriptionComponent),
+      },
+    ]
   },
 
   // ─── Fallback ───────────────────────────────────────────────────────────

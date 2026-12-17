@@ -70,62 +70,102 @@
     </div>
 
     <!-- Navigation -->
-    <nav class="flex-1 flex flex-col gap-0.5 overflow-y-auto overflow-x-hidden" style="padding: 12px 10px">
-      @for (item of navItems; track item.path) {
-        <a
-          [routerLink]="item.path"
-          routerLinkActive="active"
-          #rla="routerLinkActive"
-          (click)="sidebarOpen.set(false)"
-          class="sb-row flex items-center gap-3 rounded-lg text-sm font-semibold transition-all duration-150"
-          [class.active]="rla.isActive"
-          [style.color]="rla.isActive ? '#FFFFFF' : '#FFFFFF'"
-          [style.background]="rla.isActive ? 'rgba(255,255,255,0.16)' : 'transparent'"
-          style="position: relative; padding: 10px 14px"
-          onmouseover="
-            if (!this.classList.contains('active')) {
-              this.style.background = 'rgba(255,255,255,0.09)';
+    <nav class="flex-1 flex flex-col gap-3 overflow-y-auto overflow-x-hidden custom-scrollbar" style="padding: 14px 10px">
+      @for (section of navSections; track section.title) {
+        <div class="sb-section flex flex-col gap-1">
+          <!-- Section Header / Divider -->
+          <div class="sb-section-header">
+            <span class="sb-section-title">{{ section.titleKey | translate }}</span>
+            <div class="sb-section-divider"></div>
+          </div>
+
+          <!-- Section Navigation Links -->
+          <div class="flex flex-col gap-0.5">
+            @for (item of section.items; track item.path) {
+              <a
+                [routerLink]="item.path"
+                routerLinkActive="active"
+                #rla="routerLinkActive"
+                (click)="sidebarOpen.set(false)"
+                class="sb-nav-link sb-row group relative flex items-center gap-3 rounded-xl font-semibold transition-all duration-150"
+                [class.active]="rla.isActive"
+              >
+                @if (rla.isActive) {
+                  <span class="sb-active-indicator"></span>
+                }
+                <div class="relative flex items-center justify-center flex-shrink-0">
+                  <span class="material-symbols-outlined flex-shrink-0" style="font-size: 22px">
+                    {{ item.icon }}
+                  </span>
+                  @if (hasBadge(item)) {
+                    <span
+                      class="sb-collapsed-dot"
+                      [class.badge-warning]="item.badgeType === 'warning'"
+                      [class.badge-info]="item.badgeType === 'info'"
+                      [class.badge-danger]="item.badgeType === 'danger'"
+                    ></span>
+                  }
+                </div>
+                <div class="sb-label flex-1 flex items-center justify-between min-w-0">
+                  <span class="truncate" style="letter-spacing: 0.2px">{{ item.labelKey | translate }}</span>
+                  @if (hasBadge(item)) {
+                    <span
+                      class="sb-badge text-[11px] font-bold px-2 py-0.5 rounded-full flex-shrink-0"
+                      [class.badge-warning]="item.badgeType === 'warning'"
+                      [class.badge-info]="item.badgeType === 'info'"
+                      [class.badge-danger]="item.badgeType === 'danger'"
+                    >
+                      {{ item.badge!() }}
+                    </span>
+                  }
+                </div>
+              </a>
             }
-          "
-          onmouseout="
-            if (!this.classList.contains('active')) {
-              this.style.background = 'transparent';
-            }
-          "
-        >
-          @if (rla.isActive) {
-            <span
-              style="
-                position: absolute;
-                left: 0;
-                top: 4px;
-                bottom: 4px;
-                width: 3px;
-                border-radius: 0 3px 3px 0;
-                background: #e2f3af;
-              "
-            ></span>
-          }
-          <span
-            class="material-symbols-outlined flex-shrink-0"
-            [style.color]="rla.isActive ? '#FFFFFF' : '#FFFFFF'"
-            style="font-size: 20px"
-            >{{ item.icon }}</span
-          >
-          <span class="sb-label" style="letter-spacing: 0.2px">{{ item.labelKey | translate }}</span>
-        </a>
+          </div>
+        </div>
       }
     </nav>
 
+    <!-- Super Admin Platform Health Status Card -->
+    <div class="sb-health-card-container px-2.5 pb-2 flex-shrink-0">
+      <div
+        class="sb-health-card group block p-2.5 rounded-xl transition-all duration-200"
+        style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);"
+      >
+        <div class="sb-row flex items-center gap-3">
+          <div
+            class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+            style="background: rgba(163, 230, 53, 0.2); color: #a3e635;"
+          >
+            <span class="material-symbols-outlined" style="font-size: 20px;">shield</span>
+          </div>
+          <div class="sb-label min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold text-white tracking-wide uppercase">
+                Super Admin
+              </span>
+              <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-lime-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-lime-400 animate-pulse"></span>
+                Active
+              </span>
+            </div>
+            <p class="text-[11px] text-white/60 truncate mt-0.5">
+              Platform {{ systemHealth() }} • v2.4
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Logout -->
-    <div style="border-top: 1px solid rgba(255, 255, 255, 0.14); padding: 12px 10px; flex-shrink: 0">
+    <div style="border-top: 1px solid rgba(255, 255, 255, 0.12); padding: 12px 10px; flex-shrink: 0">
       <button
         type="button"
         (click)="auth.logout()"
-        class="sb-row w-full flex items-center gap-3 rounded-lg text-sm font-semibold transition-all duration-150"
-        style="color: #ffffff; padding: 10px 14px"
-        onmouseover="this.style.background = 'rgba(255,255,255,0.09)'"
-        onmouseout="this.style.background = 'transparent'"
+        class="sb-row w-full flex items-center gap-3 rounded-xl text-sm font-semibold transition-all duration-150"
+        style="color: rgba(255, 255, 255, 0.72); padding: 10px 14px"
+        onmouseover="this.style.background = 'rgba(255,255,255,0.08)'; this.style.color = '#ffffff';"
+        onmouseout="this.style.background = 'transparent'; this.style.color = 'rgba(255,255,255,0.72)';"
       >
         <span class="material-symbols-outlined flex-shrink-0" style="font-size: 20px">logout</span>
         <span class="sb-label">{{ 'AUTH.LOGOUT' | translate }}</span>

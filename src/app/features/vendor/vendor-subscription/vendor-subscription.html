@@ -1,0 +1,102 @@
+<div class="max-w-6xl mx-auto px-4 py-12 sm:px-6 lg:px-8">
+  <div class="text-center">
+    <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">
+      Upgrade Your Store
+    </h2>
+    <p class="mt-4 text-xl text-gray-600">
+      Choose the plan that fits your rental business and start scaling today.
+    </p>
+  </div>
+
+  <div class="mt-12 space-y-4 sm:mt-16 sm:space-y-0 sm:grid sm:grid-cols-2 sm:gap-6 lg:max-w-4xl lg:mx-auto xl:max-w-none xl:mx-0 xl:grid-cols-2">
+    
+    <!-- Pro Plan -->
+    <div class="border border-gray-200 rounded-2xl shadow-sm divide-y divide-gray-200 bg-white hover:border-blue-500 transition-colors">
+      <div class="p-6">
+        <h2 class="text-2xl leading-6 font-semibold text-gray-900">Pro Plan</h2>
+        <p class="mt-4 text-sm text-gray-500">For small independent shops getting started.</p>
+        <p class="mt-8">
+          <span class="text-4xl font-extrabold text-gray-900">$50</span>
+          <span class="text-base font-medium text-gray-500">/mo</span>
+        </p>
+        <button 
+          (click)="selectPlan('pro')" 
+          [disabled]="isProcessing"
+          class="mt-8 block w-full bg-gray-800 border border-gray-800 rounded-md py-2 text-sm font-semibold text-white text-center hover:bg-gray-900 disabled:opacity-50">
+          {{ isProcessing ? 'Processing...' : 'Subscribe to Pro' }}
+        </button>
+      </div>
+      <div class="pt-6 pb-8 px-6">
+        <h3 class="text-xs font-medium text-gray-900 tracking-wide uppercase">What's included</h3>
+        <ul role="list" class="mt-6 space-y-4">
+          <li class="flex space-x-3">
+            <svg class="flex-shrink-0 h-5 w-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+            </svg>
+            <span class="text-sm text-gray-500">List up to <strong class="text-gray-900">10 vehicles</strong></span>
+          </li>
+          <li class="flex space-x-3">
+            <svg class="flex-shrink-0 h-5 w-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+            </svg>
+            <span class="text-sm text-gray-500">Standard search ranking</span>
+          </li>
+          <li class="flex space-x-3">
+            <svg class="flex-shrink-0 h-5 w-5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+            </svg>
+            <span class="text-sm text-gray-500">0% Commission on bookings</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Premium Plan -->
+    <div class="border-2 border-blue-500 rounded-2xl shadow-xl divide-y divide-gray-200 bg-white relative transform sm:scale-105 z-10">
+      <div class="absolute top-0 right-0 -mr-1 -mt-1 w-full flex justify-end">
+        <span class="bg-blue-500 text-white text-xs px-3 py-1 rounded-full uppercase tracking-wide font-semibold transform translate-x-2 -translate-y-2">Most Popular</span>
+      </div>
+      <div class="p-6">
+        <h2 class="text-2xl leading-6 font-semibold text-gray-900 flex items-center gap-2">
+          Premium Plan
+          <svg class="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+        </h2>
+        <p class="mt-4 text-sm text-gray-500">For professional rental fleets ready to dominate.</p>
+        <p class="mt-8">
+          <span class="text-4xl font-extrabold text-gray-900">$90</span>
+          <span class="text-base font-medium text-gray-500">/mo</span>
+        </p>
+        <button 
+          (click)="selectPlan('premium')" 
+          [disabled]="isProcessing"
+          class="mt-8 block w-full bg-blue-600 border border-blue-600 rounded-md py-2 text-sm font-semibold text-white text-center hover:bg-blue-700 disabled:opacity-50">
+          {{ isProcessing ? 'Processing...' : 'Subscribe to Premium' }}
+        </button>
+      </div>
+      <div class="pt-6 pb-8 px-6 bg-blue-50/50 rounded-b-2xl">
+        <h3 class="text-xs font-medium text-gray-900 tracking-wide uppercase">What's included</h3>
+        <ul role="list" class="mt-6 space-y-4">
+          <li class="flex space-x-3">
+            <svg class="flex-shrink-0 h-5 w-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+            </svg>
+            <span class="text-sm text-gray-900 font-semibold">Unlimited vehicles</span>
+          </li>
+          <li class="flex space-x-3">
+            <svg class="flex-shrink-0 h-5 w-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+            </svg>
+            <span class="text-sm text-gray-900 font-semibold">Search Algorithm Boost (Always Top)</span>
+          </li>
+          <li class="flex space-x-3">
+            <svg class="flex-shrink-0 h-5 w-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+            </svg>
+            <span class="text-sm text-gray-500">"Featured" Badges on your cars</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>

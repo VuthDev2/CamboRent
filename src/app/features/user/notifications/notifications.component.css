@@ -1,0 +1,5 @@
+:host {
+  display: block;
+}
+
+/* Base styles are handled by Tailwind classes in the HTML */

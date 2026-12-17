@@ -23,6 +23,15 @@ export interface CreateBookingPayload {
   notes?: string;
   promoCode?: string;
   paymentMethod?: 'online' | 'pay_at_store';
+  deliveryType?: 'pickup_at_store' | 'hotel_delivery' | 'airport_pickup';
+  deliveryDetails?: {
+    hotelName?: string;
+    roomNumber?: string;
+    flightNumber?: string;
+    arrivalTime?: string;
+    notes?: string;
+  };
+  depositMethod?: 'cash_at_store' | 'original_passport' | 'online_khqr';
 }
 
 @Injectable({ providedIn: 'root' })
@@ -61,5 +70,9 @@ export class BookingService {
       formData.append('documents', file);
     }
     return this.http.post<{ booking: Booking, message: string }>(`${API}/bookings/${id}/documents`, formData);
+  }
+
+  getAgreementUrl(id: string): string {
+    return `${API}/bookings/${id}/agreement`;
   }
 }
