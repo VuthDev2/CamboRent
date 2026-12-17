@@ -1,22 +1,18 @@
 const multer = require('multer');
-const { CloudinaryStorage } = require('multer-storage-cloudinary');
-const cloudinary = require('cloudinary').v2;
 const path = require('path');
+const sharp = require('sharp');
+const fs = require('fs');
 
-// Configure Cloudinary (requires environment variables)
-// CLOUDINARY_URL or CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
+const UPLOAD_DIR = path.join(__dirname, '../../uploads');
 
-const storage = new CloudinaryStorage({
-  cloudinary: cloudinary,
-  params: {
-    folder: 'vehicle-rental',
-    allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
-    transformation: [{ width: 1200, height: 800, crop: 'limit', quality: 'auto' }] // Auto optimize
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    // uploads/ is gitignored, so it won't exist on a fresh clone or deploy
+    fs.mkdir(UPLOAD_DIR, { recursive: true }, (err) => cb(err, UPLOAD_DIR));
+  },
+  filename: (req, file, cb) => {
+    const unique = Date.now() + '-' + Math.round(Math.random() * 1e9);
+    cb(null, unique + path.extname(file.originalname));
   },
 });
 
@@ -37,9 +33,25 @@ const upload = multer({
   fileFilter,
 });
 
-// Since Cloudinary handles resizing, we can just pass through
 const resizeAndSave = async (req, res, next) => {
-  next();
+  if (!req.files || req.files.length === 0) return next();
+
+  try {
+    await Promise.all(
+      req.files.map(async (file) => {
+        const outputPath = file.path.replace(/(\.\w+)$/, '_resized$1');
+        await sharp(file.path)
+          .resize(1200, 800, { fit: 'inside', withoutEnlargement: true })
+          .jpeg({ quality: 85 })
+          .toFile(outputPath);
+        fs.unlinkSync(file.path);
+        fs.renameSync(outputPath, file.path);
+      })
+    );
+    next();
+  } catch (err) {
+    next(err);
+  }
 };
 
 module.exports = upload;

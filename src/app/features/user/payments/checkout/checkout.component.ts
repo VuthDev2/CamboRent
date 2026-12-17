@@ -6,7 +6,6 @@ import { switchMap, filter, catchError } from 'rxjs/operators';
 import { PaymentService, PaywayForm } from '../../../../core/services/payment.service';
 import { BookingService } from '../../../../core/services/booking.service';
 import { Booking } from '../../../../models/booking.model';
-import { UserService } from '../../../../core/services/user.service';
 
 @Component({
   selector: 'app-checkout',
@@ -46,88 +45,6 @@ import { UserService } from '../../../../core/services/user.service';
               }
 
               <div class="mt-8 grid gap-4">
-                @if (idStatus() === 'unverified' || idStatus() === 'rejected') {
-                  <div class="rounded-xl border border-blue-500/30 bg-blue-500/10 p-5 text-center">
-                    <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-blue-500/20 text-blue-400">
-                      <span class="material-symbols-outlined text-2xl">badge</span>
-                    </div>
-                    <h3 class="text-base font-bold text-on-surface">Identity Document Required</h3>
-                    @if (idStatus() === 'rejected') {
-                      <div class="my-2 p-2 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-400">
-                        Verification Issue: {{ idRejectionReason() || 'Document was unreadable or invalid.' }}
-                      </div>
-                    }
-                    <p class="mt-1 text-xs text-on-surface-variant">
-                      To comply with Cambodian vehicle safety laws and prevent unauthorized pawning, please upload your verification document.
-                    </p>
-
-                    <!-- Document Type Picker -->
-                    <div class="my-3 flex gap-2 justify-center flex-wrap">
-                      <button 
-                        type="button" 
-                        (click)="selectedIdType.set('national_id')" 
-                        [class]="selectedIdType() === 'national_id' ? 'bg-primary text-white shadow-sm' : 'bg-white/5 text-on-surface hover:bg-white/10'"
-                        class="text-xs px-2.5 py-1.5 rounded-lg font-bold border border-edge-deep transition-all">
-                        🇰🇭 National ID
-                      </button>
-                      <button 
-                        type="button" 
-                        (click)="selectedIdType.set('passport')" 
-                        [class]="selectedIdType() === 'passport' ? 'bg-primary text-white shadow-sm' : 'bg-white/5 text-on-surface hover:bg-white/10'"
-                        class="text-xs px-2.5 py-1.5 rounded-lg font-bold border border-edge-deep transition-all">
-                        🌍 Passport
-                      </button>
-                      <button 
-                        type="button" 
-                        (click)="selectedIdType.set('driving_license')" 
-                        [class]="selectedIdType() === 'driving_license' ? 'bg-primary text-white shadow-sm' : 'bg-white/5 text-on-surface hover:bg-white/10'"
-                        class="text-xs px-2.5 py-1.5 rounded-lg font-bold border border-edge-deep transition-all">
-                        🪪 Driver's License
-                      </button>
-                    </div>
-
-                    <div class="mt-2 relative w-full max-w-[220px] mx-auto">
-                      <input 
-                        type="file" 
-                        (change)="uploadIdDocument($event)" 
-                        accept="image/jpeg, image/png, image/webp"
-                        class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                        [disabled]="isVerifyingId()"
-                      />
-                      <button
-                        type="button"
-                        [disabled]="isVerifyingId()"
-                        class="btn-primary px-4 py-2 text-xs w-full"
-                      >
-                        @if (isVerifyingId()) {
-                          <span class="material-symbols-outlined animate-spin text-sm">progress_activity</span>
-                          <span>Uploading...</span>
-                        } @else {
-                          <span class="material-symbols-outlined text-sm">upload_file</span>
-                          <span>Upload {{ selectedIdType() === 'passport' ? 'Passport' : 'Document' }}</span>
-                        }
-                      </button>
-                    </div>
-                  </div>
-                } @else if (idStatus() === 'pending') {
-                  <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 mb-2 flex items-center gap-3">
-                    <span class="material-symbols-outlined text-amber-500 text-2xl">pending</span>
-                    <div class="text-left">
-                      <h3 class="font-bold text-amber-500 text-sm">Document Under Staff Review</h3>
-                      <p class="text-xs text-amber-500/80">You can pay now to reserve your vehicle; our team verifies the physical document at key handover.</p>
-                    </div>
-                  </div>
-                } @else {
-                  <div class="rounded-xl border border-green-500/30 bg-green-500/10 p-3 mb-2 flex items-center gap-3">
-                    <span class="material-symbols-outlined text-green-500">verified</span>
-                    <div class="text-left">
-                      <h3 class="font-bold text-green-500 text-sm">Identity Verified</h3>
-                      <p class="text-xs text-green-500/80">You are cleared for vehicle pickup and handover.</p>
-                    </div>
-                  </div>
-                }
-
-                @if (idStatus() === 'verified' || idStatus() === 'pending') {
                   <div class="mb-4 rounded-xl border border-edge-deep bg-white/[0.02] p-1 flex items-center">
                     <button 
                       (click)="paymentMethod.set('khqr')"
@@ -141,14 +58,7 @@ import { UserService } from '../../../../core/services/user.service';
                       [class]="paymentMethod() === 'hosted' ? 'bg-primary text-white shadow-sm' : 'text-on-surface hover:bg-white/[0.04]'"
                       class="flex-1 rounded-lg py-2.5 text-sm font-bold transition-all"
                     >
-                      ABA PayWay Card
-                    </button>
-                    <button 
-                      (click)="paymentMethod.set('stripe')"
-                      [class]="paymentMethod() === 'stripe' ? 'bg-indigo-600 text-white shadow-sm' : 'text-on-surface hover:bg-white/[0.04]'"
-                      class="flex-1 rounded-lg py-2.5 text-sm font-bold transition-all"
-                    >
-                      Credit Card (Stripe)
+                      Credit/Debit Card
                     </button>
                   </div>
 
@@ -177,7 +87,6 @@ import { UserService } from '../../../../core/services/user.service';
                     </div>
                     <p class="text-sm text-on-surface-variant">Pay half now to secure it, and pay the rest at pickup.</p>
                   </button>
-                }
               </div>
             } @else if (!error()) {
               <div class="mt-8 flex justify-center py-10">
@@ -214,11 +123,6 @@ import { UserService } from '../../../../core/services/user.service';
                     </div>
                   </div>
 
-                  <a [href]="agreementUrl()" target="_blank" class="mb-4 inline-flex items-center justify-center gap-1.5 text-xs font-bold text-primary hover:underline">
-                    <span class="material-symbols-outlined text-[16px]">description</span>
-                    View Official Bilingual Agreement (កិច្ចសន្យា)
-                  </a>
-
                   <a routerLink="/customer/bookings" class="btn-primary w-full py-3 inline-block">
                     Return to My Bookings
                   </a>
@@ -232,7 +136,6 @@ import { UserService } from '../../../../core/services/user.service';
                   <div class="rounded-2xl bg-slate-50 border border-slate-100 p-6 my-6 text-center">
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Total Amount</p>
                     <p class="text-3xl font-black text-primary">{{ qrAmount() | currency }}</p>
-                    <p class="text-sm font-bold text-green-600 mt-1">≈ {{ toKhr(qrAmount()) }}</p>
                     
                     <div class="mt-6 flex justify-center">
                       <div class="relative rounded-2xl bg-white p-3 shadow-sm border border-slate-200">
@@ -316,7 +219,7 @@ import { UserService } from '../../../../core/services/user.service';
                 </div>
                 <h2 class="text-xl font-black text-on-surface">Ready to Checkout</h2>
                 <p class="mt-3 text-sm leading-6 text-on-surface-variant">
-                  Select a payment option on the left to proceed with {{ paymentMethod() === 'khqr' ? 'an in-app ABA KHQR' : (paymentMethod() === 'stripe' ? 'Stripe Checkout' : 'our secure ABA PayWay portal') }}.
+                  Select a payment option on the left to proceed with {{ paymentMethod() === 'khqr' ? 'an in-app ABA KHQR' : 'our secure ABA PayWay portal' }}.
                 </p>
               }
             </div>
@@ -331,7 +234,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly payment = inject(PaymentService);
   private readonly bookingService = inject(BookingService);
-  private readonly userService = inject(UserService);
   private readonly platformId = inject(PLATFORM_ID);
 
   private pollSubscription?: Subscription;
@@ -340,46 +242,13 @@ export class CheckoutComponent implements OnInit, OnDestroy {
   readonly error = signal('');
   readonly isProcessing = signal(false);
   readonly booking = signal<Booking | null>(null);
-  readonly idVerified = signal(false);
-  readonly idStatus = signal<'unverified' | 'pending' | 'verified' | 'rejected'>('unverified');
-  readonly idRejectionReason = signal('');
-  readonly selectedIdType = signal<'national_id' | 'passport' | 'driving_license'>('national_id');
-  readonly isVerifyingId = signal(false);
-  
-  readonly paymentMethod = signal<'khqr' | 'hosted' | 'stripe'>('stripe');
+
+  readonly paymentMethod = signal<'khqr' | 'hosted'>('khqr');
   readonly qrImage = signal('');
   readonly qrString = signal('');
   readonly tranId = signal('');
   readonly qrAmount = signal(0);
   readonly paymentSuccess = signal(false);
-
-  toKhr(usd: number): string {
-    return Math.round((usd || 0) * 4100).toLocaleString('en-US') + ' ៛';
-  }
-
-  agreementUrl(): string {
-    return this.booking()?._id ? this.bookingService.getAgreementUrl(this.booking()!._id) : '#';
-  }
-
-  uploadIdDocument(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (!input.files?.length) return;
-
-    const file = input.files[0];
-    this.isVerifyingId.set(true);
-    this.error.set('');
-
-    this.userService.uploadIdDocument(file, this.selectedIdType()).subscribe({
-      next: (res) => {
-        this.isVerifyingId.set(false);
-        this.idStatus.set('pending');
-      },
-      error: (err) => {
-        this.isVerifyingId.set(false);
-        this.error.set(err.error?.message || 'Failed to upload ID document. Please try again.');
-      }
-    });
-  }
 
   cancelQr() {
     this.stopPolling();
@@ -428,15 +297,7 @@ export class CheckoutComponent implements OnInit, OnDestroy {
     }
 
     this.bookingService.getBooking(bookingId).subscribe({
-      next: (res) => {
-        this.booking.set(res.booking);
-        if (res.booking.userId) {
-          const u = res.booking.userId as any;
-          this.idVerified.set(!!u.idVerified);
-          this.idStatus.set(u.idStatus || (u.idVerified ? 'verified' : 'unverified'));
-          this.idRejectionReason.set(u.idRejectionReason || '');
-        }
-      },
+      next: (res) => this.booking.set(res.booking),
       error: () => this.error.set('Could not load booking details.')
     });
   }
@@ -460,16 +321,6 @@ export class CheckoutComponent implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.error.set(err.error?.message || 'Unable to generate ABA KHQR.');
-          this.isProcessing.set(false);
-        }
-      });
-    } else if (this.paymentMethod() === 'stripe') {
-      this.payment.createStripeCheckoutSession(bookingId, type).subscribe({
-        next: (session) => {
-          window.location.href = session.url;
-        },
-        error: (err) => {
-          this.error.set(err.error?.message || 'Unable to start Stripe Checkout. The vendor might not have enabled it yet.');
           this.isProcessing.set(false);
         }
       });
